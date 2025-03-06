@@ -1,0 +1,83 @@
+package com.pragma.microserviceHouse.adapters.driven.jpa.mysql.adapter;
+
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.entity.CategoryEntity;
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.CategoryAlreadyExistsException;
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.ElementNotFoundException;
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.NoDataFoundException;
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.mapper.ICategoryEntityMapper;
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.repository.ICategoryRepository;
+import com.pragma.microserviceHouse.domain.model.Category;
+import com.pragma.microserviceHouse.domain.spi.ICategoryPersistencePort;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+
+import java.util.List;
+
+@RequiredArgsConstructor
+public class CategoryAdapter implements ICategoryPersistencePort {
+    private final ICategoryRepository categoryRepository;
+    private final ICategoryEntityMapper categoyEntityMapper;
+
+    @Override
+    public boolean existsById(Long id) {
+        return categoryRepository.existsById(id);
+    }
+
+
+    @Override
+    public void saveCategory(Category category) {
+        validateCategory(category);
+        CategoryEntity categoryEntity = categoryEntityMapper.toEntity(category);
+        categoryRepository.save(categoryEntity);
+    }
+
+    private void validateCategory(Category category) {
+        if (categoryRepository.findByName(category.getName()).isPresent()) {
+            throw new CategoryAlreadyExistsException();
+        }
+        if (category.getName().length() > 50 || category.getDescription().length() > 90) {
+            throw new IllegalArgumentException("Longitud de nombre o descripción excedida.");
+        }
+        if (category.getDescription() == null || category.getDescription().isEmpty()) {
+            throw new IllegalArgumentException("La descripción de la categoría es obligatoria.");
+        }
+    }
+
+    @Override
+    public Category getCategory(String name) {
+        CategoryEntity categoryEntity = categoryRepository.findByName(name)
+                .orElseThrow(() -> new ElementNotFoundException("Categoría no encontrada con el nombre: " + name));
+        return categoryEntityMapper.toModel(categoryEntity);
+    }
+
+    @Override
+    public List<Category> getAllCategorys(Integer page, Integer size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
+        List<CategoryEntity> categorys = categoryRepository.findAll(pageable).getContent();
+        if (categorys.isEmpty()) {
+            throw new NoDataFoundException();
+        }
+        return categoryEntityMapper.toModelList(categorys);
+    }
+
+    @Override
+    public List<Category> getCategorys(Pageable pageable) {
+        List<CategoryEntity> categorys = categoryRepository.findAll(pageable).getContent();
+        if (categorys.isEmpty()) {
+            throw new NoDataFoundException();
+        }
+        return categoryEntityMapper.toModelList(categorys);
+    }
+
+    @Override
+    public List<Category> getCategorys(Integer page, Integer size, boolean asc) {
+        Pageable pagination = PageRequest.of(page, size, asc ? Sort.by("name").ascending() : Sort.by("name").descending());
+        List<CategoryEntity> categorys = categoryRepository.findAll(pagination).getContent();
+        if (categorys.isEmpty()) {
+            throw new NoDataFoundException();
+        }
+        return categoryEntityMapper.toModelList(categorys);
+    }
+}
