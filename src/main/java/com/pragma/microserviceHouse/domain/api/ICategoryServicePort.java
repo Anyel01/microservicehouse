@@ -1,4 +1,15 @@
 package com.pragma.microserviceHouse.domain.api;
 
+import com.pragma.microserviceHouse.domain.model.Category;
+
+import java.util.List;
+
 public interface ICategoryServicePort {
+    void saveCategory(Category category);
+
+    Category getCategory(String name);
+
+    List<Category> getCategorys(Integer page, Integer size, boolean asc);
+
+    List<Category> getAllCategorys(Integer page, Integer size);
 }

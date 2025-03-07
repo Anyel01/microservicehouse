@@ -25,11 +25,10 @@ public class CategoryAdapter implements ICategoryPersistencePort {
         return categoryRepository.existsById(id);
     }
 
-
     @Override
     public void saveCategory(Category category) {
         validateCategory(category);
-        CategoryEntity categoryEntity = ICategoryEntityMapper.toEntity(category);
+        CategoryEntity categoryEntity = categoryEntityMapper.toEntity(category);
         categoryRepository.save(categoryEntity);
     }
 
@@ -53,31 +52,31 @@ public class CategoryAdapter implements ICategoryPersistencePort {
     }
 
     @Override
-    public List<Category> getAllCategorys(Integer page, Integer size) {
+    public List<Category> getAllCategories(Integer page, Integer size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
-        List<CategoryEntity> categorys = categoryRepository.findAll(pageable).getContent();
-        if (categorys.isEmpty()) {
+        List<CategoryEntity> categories = categoryRepository.findAll(pageable).getContent();
+        if (categories.isEmpty()) {
             throw new NoDataFoundException();
         }
-        return categoryEntityMapper.toModelList(categorys);
+        return categoryEntityMapper.toModelList(categories);
     }
 
     @Override
-    public List<Category> getCategorys(Pageable pageable) {
-        List<CategoryEntity> categorys = categoryRepository.findAll(pageable).getContent();
-        if (categorys.isEmpty()) {
+    public List<Category> getCategories(Pageable pageable) {
+        List<CategoryEntity> categories = categoryRepository.findAll(pageable).getContent();
+        if (categories.isEmpty()) {
             throw new NoDataFoundException();
         }
-        return categoryEntityMapper.toModelList(categorys);
+        return categoryEntityMapper.toModelList(categories);
     }
 
     @Override
-    public List<Category> getCategorys(Integer page, Integer size, boolean asc) {
+    public List<Category> getCategories(Integer page, Integer size, boolean asc) {
         Pageable pagination = PageRequest.of(page, size, asc ? Sort.by("name").ascending() : Sort.by("name").descending());
-        List<CategoryEntity> categorys = categoryRepository.findAll(pagination).getContent();
-        if (categorys.isEmpty()) {
+        List<CategoryEntity> categories = categoryRepository.findAll(pagination).getContent();
+        if (categories.isEmpty()) {
             throw new NoDataFoundException();
         }
-        return categoryEntityMapper.toModelList(categorys);
+        return categoryEntityMapper.toModelList(categories);
     }
 }
