@@ -18,7 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CategoryAdapter implements ICategoryPersistencePort {
     private final ICategoryRepository categoryRepository;
-    private final ICategoryEntityMapper categoyEntityMapper;
+    private final ICategoryEntityMapper categoryEntityMapper;
 
     @Override
     public boolean existsById(Long id) {
@@ -29,7 +29,7 @@ public class CategoryAdapter implements ICategoryPersistencePort {
     @Override
     public void saveCategory(Category category) {
         validateCategory(category);
-        CategoryEntity categoryEntity = categoryEntityMapper.toEntity(category);
+        CategoryEntity categoryEntity = ICategoryEntityMapper.toEntity(category);
         categoryRepository.save(categoryEntity);
     }
 
