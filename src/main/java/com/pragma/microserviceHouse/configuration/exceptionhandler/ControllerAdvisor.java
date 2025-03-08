@@ -8,15 +8,14 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.time.LocalDateTime;
 
-
 @ControllerAdvice
 public class ControllerAdvisor {
 
-    @ExceptionHandler(DuplicateCategoryException.class)
+ /*    @ExceptionHandler(DuplicateCategoryException.class)
     public ResponseEntity<ExceptionResponse> handleDuplicateCategoryException(DuplicateCategoryException exception) {
         return ResponseEntity.badRequest().body(new ExceptionResponse(
                 exception.getMessage(),
                 HttpStatus.BAD_REQUEST.toString(),
                 LocalDateTime.now()));
-    }
+    }*/
 }

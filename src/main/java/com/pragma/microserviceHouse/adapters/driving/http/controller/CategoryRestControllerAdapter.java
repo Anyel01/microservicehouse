@@ -23,7 +23,7 @@ public class CategoryRestControllerAdapter {
 
     @PostMapping("/")
     public ResponseEntity<Void> addCategory(@RequestBody AddCategoryRequest request) {
-        categoryServicePort.saveCategory(categoryRequestMapper.addRequestToCategory);
+        categoryServicePort.saveCategory(categoryRequestMapper.addRequestToCategory(request));
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
@@ -35,7 +35,7 @@ public class CategoryRestControllerAdapter {
     }
 
     @GetMapping("/searchAll")
-    public ResponseEntity<List<CategoryResponse>> getAllCategorys(
+    public ResponseEntity<List<CategoryResponse>> getAllCategories(
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "10") int size,
             @RequestParam(value = "asc", defaultValue = "true") boolean asc) {
