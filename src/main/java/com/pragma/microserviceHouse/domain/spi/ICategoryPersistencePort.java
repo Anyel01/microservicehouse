@@ -11,9 +11,9 @@ public interface ICategoryPersistencePort {
     void saveCategory(Category category);
     Category getCategory(String name);
 
-    List<Category> getAllCategorys(Integer page, Integer size);
+    List<Category> getAllCategories(Integer page, Integer size);
 
-    List<Category> getCategorys(Pageable pageable);
+    List<Category> getCategories(Pageable pageable);
 
-    List<Category> getCategorys(Integer page, Integer size, boolean asc);
+    List<Category> getCategories(Integer page, Integer size, boolean asc);
 }
