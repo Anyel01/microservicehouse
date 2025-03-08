@@ -9,7 +9,7 @@ public interface ICategoryServicePort {
 
     Category getCategory(String name);
 
-    List<Category> getCategorys(Integer page, Integer size, boolean asc);
+    List<Category> getCategories(Integer page, Integer size, boolean asc);
 
-    List<Category> getAllCategorys(Integer page, Integer size);
+    List<Category> getAllCategories(Integer page, Integer size);
 }

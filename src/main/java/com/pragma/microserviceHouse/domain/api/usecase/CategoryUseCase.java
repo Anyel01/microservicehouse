@@ -29,14 +29,14 @@ public class CategoryUseCase implements ICategoryServicePort {
     }
 
     @Override
-    public List<Category> getAllCategorys(Integer page, Integer size) {
-        return categoryPersistencePort.getAllCategorys(page, size);
+    public List<Category> getAllCategories(Integer page, Integer size) {
+        return categoryPersistencePort.getAllCategories(page, size);
     }
 
     @Override
-    public List<Category> getCategorys(Integer page, Integer size, boolean asc) {
+    public List<Category> getCategories(Integer page, Integer size, boolean asc) {
         Pageable pageable = PageRequest.of(page, size, asc ? Sort.by("name").ascending() : Sort.by("name").descending());
-        return categoryPersistencePort.getCategorys(pageable);
+        return categoryPersistencePort.getCategories(pageable);
     }
 
 }
