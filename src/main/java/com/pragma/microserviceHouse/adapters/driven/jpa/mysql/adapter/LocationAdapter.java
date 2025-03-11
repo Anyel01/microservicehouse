@@ -17,7 +17,6 @@ public class LocationAdapter implements ILocationPersistencePort {
 
     @Override
     public void saveLocation(Location location) {
-        // Validaciones previas pueden ir en el UseCase
         LocationEntity entity = locationEntityMapper.toEntity(location);
         locationRepository.save(entity);
     }

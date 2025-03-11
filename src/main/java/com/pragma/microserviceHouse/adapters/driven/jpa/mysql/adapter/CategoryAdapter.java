@@ -36,13 +36,24 @@ public class CategoryAdapter implements ICategoryPersistencePort {
         if (categoryRepository.findByName(category.getName()).isPresent()) {
             throw new CategoryAlreadyExistsException();
         }
-        if (category.getName().length() > 50 || category.getDescription().length() > 90) {
-            throw new IllegalArgumentException("Longitud de nombre o descripción excedida.");
+
+        if (category.getName() == null || category.getName().isEmpty()) {
+            throw new IllegalArgumentException("El nombre de la categoría es obligatorio.");
         }
+
         if (category.getDescription() == null || category.getDescription().isEmpty()) {
             throw new IllegalArgumentException("La descripción de la categoría es obligatoria.");
         }
+
+        if (category.getName().length() > 50) {
+            throw new IllegalArgumentException("Longitud del nombre excedida.");
+        }
+
+        if (category.getDescription().length() > 90) {
+            throw new IllegalArgumentException("Longitud de la descripción excedida.");
+        }
     }
+
 
     @Override
     public Category getCategory(String name) {

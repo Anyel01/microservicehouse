@@ -1,4 +1,4 @@
-package com.pragma.microserviceHouse;
+package com.pragma.microserviceHouse.domain.api.usecase;
 
 import com.pragma.microserviceHouse.domain.api.usecase.CategoryUseCase;
 import com.pragma.microserviceHouse.domain.model.Category;
