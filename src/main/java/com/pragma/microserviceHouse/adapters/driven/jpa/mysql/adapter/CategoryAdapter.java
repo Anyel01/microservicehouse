@@ -9,6 +9,7 @@ import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.repository.ICatego
 import com.pragma.microserviceHouse.domain.model.Category;
 import com.pragma.microserviceHouse.domain.spi.ICategoryPersistencePort;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -37,21 +38,14 @@ public class CategoryAdapter implements ICategoryPersistencePort {
             throw new CategoryAlreadyExistsException();
         }
 
-        if (category.getName() == null || category.getName().isEmpty()) {
-            throw new IllegalArgumentException("El nombre de la categoría es obligatorio.");
+        if (category.getName() == null || category.getName().isEmpty() || category.getDescription() == null || category.getDescription().isEmpty()) {
+            throw new IllegalArgumentException("El campo nombre o descripcion de la categoría es obligatorio.");
         }
 
-        if (category.getDescription() == null || category.getDescription().isEmpty()) {
-            throw new IllegalArgumentException("La descripción de la categoría es obligatoria.");
+        if (category.getName().length() > 50 || category.getDescription().length() > 90) {
+            throw new IllegalArgumentException("La longitud de los campos nombre o descripcion se han excedida.");
         }
 
-        if (category.getName().length() > 50) {
-            throw new IllegalArgumentException("Longitud del nombre excedida.");
-        }
-
-        if (category.getDescription().length() > 90) {
-            throw new IllegalArgumentException("Longitud de la descripción excedida.");
-        }
     }
 
 
