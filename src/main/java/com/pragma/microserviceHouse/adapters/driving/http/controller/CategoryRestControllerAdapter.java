@@ -34,11 +34,7 @@ public class CategoryRestControllerAdapter {
         return ResponseEntity.ok(categoryResponse);
     }
 
-<<<<<<< HEAD
     @GetMapping("/searchAll")
-=======
-    @GetMapping("/searchAll/")
->>>>>>> d9855eebc414496bed9520e0c553dd8eaac8541e
     public ResponseEntity<List<CategoryResponse>> getAllCategories(
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "10") int size,

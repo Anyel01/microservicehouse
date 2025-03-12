@@ -9,10 +9,9 @@ import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
+
 public class CategoryUseCase implements ICategoryServicePort {
     private final ICategoryPersistencePort categoryPersistencePort;
-
-
 
     public CategoryUseCase(ICategoryPersistencePort categoryPersistencePort) {
         this.categoryPersistencePort = categoryPersistencePort;
@@ -34,9 +33,14 @@ public class CategoryUseCase implements ICategoryServicePort {
     }
 
     @Override
-    public List<Category> getCategories(Integer page, Integer size, boolean asc) {
-        Pageable pageable = PageRequest.of(page, size, asc ? Sort.by("name").ascending() : Sort.by("name").descending());
+    public List<Category> getCategories(Integer page, Integer size, boolean ascending) {
+        Pageable pageable = buildPageRequest(page, size, ascending);
         return categoryPersistencePort.getCategories(pageable);
+    }
+
+    private Pageable buildPageRequest(Integer page, Integer size, boolean ascending) {
+        Sort sort = Sort.by("name");
+        return PageRequest.of(page, size, ascending ? sort.ascending() : sort.descending());
     }
 
 }
