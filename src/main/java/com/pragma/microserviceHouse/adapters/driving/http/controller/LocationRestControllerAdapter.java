@@ -5,14 +5,12 @@ import com.pragma.microserviceHouse.adapters.driving.http.dto.response.LocationR
 import com.pragma.microserviceHouse.adapters.driving.http.mapper.ILocationRequestMapper;
 import com.pragma.microserviceHouse.adapters.driving.http.mapper.ILocationResponseMapper;
 import com.pragma.microserviceHouse.domain.api.ILocationServicePort;
+import com.pragma.microserviceHouse.domain.model.Location;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 @RestController
@@ -30,22 +28,24 @@ public class LocationRestControllerAdapter {
         locationServicePort.saveLocation(locationRequestMapper.toModel(request));
     }
 
+    // HU 4: Buscar ubicaciones
     @GetMapping("/search")
     public Page<LocationResponse> searchLocations(
-            @RequestParam String query,
+            @RequestParam String text,
             @RequestParam int page,
             @RequestParam int size,
             @RequestParam(defaultValue = "city") String sortBy,
             @RequestParam(defaultValue = "true") boolean ascending
     ) {
-        Sort.Direction direction = ascending ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
-
-        return locationServicePort
-                .searchLocations(query, pageable, sortBy, ascending)
-                .stream()
+        List<Location> locations = locationServicePort.searchLocations(text, page, size, sortBy, ascending);
+        List<LocationResponse> mappedResponses = locations.stream()
                 .map(locationResponseMapper::toResponse)
                 .toList();
+
+        long total = locationServicePort.countAll(); // puedes personalizar si deseas contar solo los que hacen match con el texto
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(ascending ? Sort.Direction.ASC : Sort.Direction.DESC, sortBy));
+        return new PageImpl<>(mappedResponses, pageable, total);
     }
 
 }

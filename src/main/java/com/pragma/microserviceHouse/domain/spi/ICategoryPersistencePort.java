@@ -15,5 +15,7 @@ public interface ICategoryPersistencePort {
 
     List<Category> getCategories(Pageable pageable);
 
-    List<Category> getCategories(Integer page, Integer size, boolean asc);
+    List<Category> getCategories(Integer page, Integer size, boolean ascending);
+    Long countAllCategories();
+
 }
