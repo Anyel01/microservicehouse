@@ -10,7 +10,8 @@ public interface ICategoryServicePort {
 
     Category getCategory(String name);
 
-    List<Category> getCategories(Integer page, Integer size, boolean asc);
+    List<Category> getCategories(Integer page, Integer size, boolean ascending);
+    Long countAllCategories();
 
     List<Category> getAllCategories(Integer page, Integer size);
 }

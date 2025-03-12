@@ -1,15 +1,15 @@
 package com.pragma.microserviceHouse.domain.api.usecase;
 
-import com.pragma.microserviceHouse.domain.api.usecase.CategoryUseCase;
 import com.pragma.microserviceHouse.domain.model.Category;
 import com.pragma.microserviceHouse.domain.spi.ICategoryPersistencePort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
-import java.awt.print.Pageable;
 import java.util.Collections;
 import java.util.List;
 
@@ -37,6 +37,45 @@ class CategoryUseCaseTest {
 		categoryUseCase.saveCategory(category);
 		verify(categoryPersistencePort, times(1)).saveCategory(category);
 	}
+	@Test
+	void getCategoriesAscendingTest() {
+		int page = 0;
+		int size = 5;
+		boolean ascending = true;
+
+		Pageable expectedPageable = PageRequest.of(page, size, Sort.by("name").ascending());
+		List<Category> expectedCategories = Collections.singletonList(
+				new Category("1", "Categoria A", "Descripción", Collections.emptyList())
+		);
+
+		when(categoryPersistencePort.getCategories(expectedPageable)).thenReturn(expectedCategories);
+
+		List<Category> actualCategories = categoryUseCase.getCategories(page, size, ascending);
+
+		assertEquals(expectedCategories, actualCategories);
+		verify(categoryPersistencePort).getCategories(expectedPageable);
+	}
+
+	@Test
+	void getCategoriesDescendingTest() {
+		int page = 0;
+		int size = 5;
+		boolean ascending = false;
+
+		Pageable expectedPageable = PageRequest.of(page, size, Sort.by("name").descending());
+		List<Category> expectedCategories = Collections.singletonList(
+				new Category("2", "Categoria B", "Otra descripción", Collections.emptyList())
+		);
+
+		when(categoryPersistencePort.getCategories(expectedPageable)).thenReturn(expectedCategories);
+
+		List<Category> actualCategories = categoryUseCase.getCategories(page, size, ascending);
+
+		assertEquals(expectedCategories, actualCategories);
+		verify(categoryPersistencePort).getCategories(expectedPageable);
+	}
+
+
 
 	@Test
 	void getCategoryTest() {

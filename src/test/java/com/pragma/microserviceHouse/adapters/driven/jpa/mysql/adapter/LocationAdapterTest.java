@@ -1,14 +1,17 @@
 package com.pragma.microserviceHouse.adapters.driven.jpa.mysql.adapter;
 
 
-import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.adapter.LocationAdapter;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.entity.LocationEntity;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.mapper.ILocationEntityMapper;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.repository.ILocationRepository;
 import com.pragma.microserviceHouse.domain.model.Location;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.*;
 
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 class LocationAdapterTest {
@@ -35,4 +38,38 @@ class LocationAdapterTest {
 
         verify(locationRepository, times(1)).save(locationEntity);
     }
+
+    @Test
+    void testSearchLocations() {
+        // Arrange
+        String query = "bogotá";
+        String sortBy = "city";
+        boolean ascending = true;
+        int page = 0;
+        int size = 5;
+
+        Sort.Direction direction = ascending ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable sortedPageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
+
+        LocationEntity locationEntity = new LocationEntity();
+        locationEntity.setId(1L);
+        locationEntity.setCity("Bogotá");
+
+        Location model = new Location(1L, "Bogotá", "Capital", "Cundinamarca", "Centro");
+
+        Page<LocationEntity> pageEntity = new PageImpl<>(List.of(locationEntity));
+        when(locationRepository.findByCityIgnoreCaseContainingOrDepartmentIgnoreCaseContaining(query, query, sortedPageable)).thenReturn(pageEntity);
+        when(locationEntityMapper.toModel(locationEntity)).thenReturn(model);
+
+        // Act
+        List<Location> result = locationAdapter.searchLocations(query, page, size, sortBy, ascending);
+
+        // Assert
+        assertEquals(1, result.size());
+        assertEquals("Bogotá", result.get(0).getCity());
+
+        verify(locationRepository, times(1)).findByCityIgnoreCaseContainingOrDepartmentIgnoreCaseContaining(query, query, sortedPageable);
+        verify(locationEntityMapper, times(1)).toModel(locationEntity);
+    }
+
 }

@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class CategoryAdapter implements ICategoryPersistencePort {
@@ -76,12 +77,19 @@ public class CategoryAdapter implements ICategoryPersistencePort {
     }
 
     @Override
-    public List<Category> getCategories(Integer page, Integer size, boolean asc) {
-        Pageable pagination = PageRequest.of(page, size, asc ? Sort.by("name").ascending() : Sort.by("name").descending());
-        List<CategoryEntity> categories = categoryRepository.findAll(pagination).getContent();
-        if (categories.isEmpty()) {
-            throw new NoDataFoundException();
-        }
-        return categoryEntityMapper.toModelList(categories);
+    public List<Category> getCategories(Integer page, Integer size, boolean ascending) {
+        Sort sort = Sort.by("name");
+        Pageable pageable = PageRequest.of(page, size, ascending ? sort.ascending() : sort.descending());
+        Page<CategoryEntity> categoryPage = categoryRepository.findAll(pageable);
+
+        return categoryPage.getContent()
+                .stream()
+                .map(categoryEntityMapper::toModel)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public Long countAllCategories() {
+        return categoryRepository.count();
     }
 }
