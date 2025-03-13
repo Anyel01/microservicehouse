@@ -27,13 +27,6 @@ public class CategoryRestControllerAdapter {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-
-    @GetMapping("/search/{categoryName}")
-    public ResponseEntity<CategoryResponse> getCategory(@PathVariable String categoryName) {
-        CategoryResponse categoryResponse = categoryResponseMapper.toCategoryResponse(categoryServicePort.getCategory(categoryName));
-        return ResponseEntity.ok(categoryResponse);
-    }
-
     @GetMapping("/searchAll")
     public ResponseEntity<List<CategoryResponse>> getAllCategories(
             @RequestParam(value = "page", defaultValue = "0") int page,
