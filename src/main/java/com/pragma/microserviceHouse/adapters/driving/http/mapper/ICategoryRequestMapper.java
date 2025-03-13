@@ -13,5 +13,4 @@ public interface ICategoryRequestMapper {
     Category addRequestToCategory(AddCategoryRequest addCategoryRequest);
 
     Category updateRequestToCategory(UpdateCategoryRequest updateCategoryRequest);
-
 }

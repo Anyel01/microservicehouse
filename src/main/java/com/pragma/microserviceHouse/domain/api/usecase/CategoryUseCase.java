@@ -1,14 +1,18 @@
 package com.pragma.microserviceHouse.domain.api.usecase;
 
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.CategoryAlreadyExistsException;
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.ElementNotFoundException;
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.NoDataFoundException;
 import com.pragma.microserviceHouse.domain.api.ICategoryServicePort;
 import com.pragma.microserviceHouse.domain.model.Category;
 import com.pragma.microserviceHouse.domain.spi.ICategoryPersistencePort;
 
 import java.util.List;
 
+import static com.pragma.microserviceHouse.domain.util.CategoryConstants.*;
 
 public class CategoryUseCase implements ICategoryServicePort {
+
     private final ICategoryPersistencePort categoryPersistencePort;
 
     public CategoryUseCase(ICategoryPersistencePort categoryPersistencePort) {
@@ -17,22 +21,25 @@ public class CategoryUseCase implements ICategoryServicePort {
 
     @Override
     public void saveCategory(Category category) {
-
-        if (categoryPersistencePort.getCategory(category.getName())!=null) {
+        try {
+            categoryPersistencePort.getCategory(category.getName());
             throw new CategoryAlreadyExistsException();
+        } catch (ElementNotFoundException e) {
+            // No existe, así que se puede guardar
         }
 
-        if (category.getName() == null || category.getName().isEmpty() || category.getDescription() == null || category.getDescription().isEmpty()) {
-            throw new IllegalArgumentException("El campo nombre o descripcion de la categoría es obligatorio.");
+        if (category.getName() == null || category.getName().isEmpty() ||
+                category.getDescription() == null || category.getDescription().isEmpty()) {
+            throw new IllegalArgumentException(EMPTY_FIELDS_ERROR);
         }
 
-        if (category.getName().length() > 50 || category.getDescription().length() > 90) {
-            throw new IllegalArgumentException("La longitud de los campos nombre o descripcion se han excedida.");
+        if (category.getName().length() > NAME_MAX_LENGTH || category.getDescription().length() > DESCRIPTION_MAX_LENGTH) {
+            throw new IllegalArgumentException(FIELD_LENGTH_EXCEEDED_ERROR);
         }
 
         categoryPersistencePort.saveCategory(category);
-
     }
+
 
     @Override
     public Category getCategory(String name) {
@@ -41,12 +48,20 @@ public class CategoryUseCase implements ICategoryServicePort {
 
     @Override
     public List<Category> getAllCategories(Integer page, Integer size) {
-        return categoryPersistencePort.getAllCategories(page, size);
+        List<Category> categories = categoryPersistencePort.getAllCategories(page, size);
+        if (categories.isEmpty()) {
+            throw new NoDataFoundException();
+        }
+        return categories;
     }
 
     @Override
     public List<Category> getCategories(Integer page, Integer size, boolean ascending) {
-        return categoryPersistencePort.getCategories(page, size, ascending);
+        List<Category> categories = categoryPersistencePort.getCategories(page, size, ascending);
+        if (categories.isEmpty()) {
+            throw new NoDataFoundException();
+        }
+        return categories;
     }
 
     @Override

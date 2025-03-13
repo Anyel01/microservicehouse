@@ -1,9 +1,7 @@
 package com.pragma.microserviceHouse.adapters.driven.jpa.mysql.adapter;
 
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.entity.CategoryEntity;
-import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.CategoryAlreadyExistsException;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.ElementNotFoundException;
-import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.NoDataFoundException;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.mapper.ICategoryEntityMapper;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.repository.ICategoryRepository;
 import com.pragma.microserviceHouse.domain.model.Category;
@@ -19,6 +17,7 @@ import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class CategoryAdapter implements ICategoryPersistencePort {
+
     private final ICategoryRepository categoryRepository;
     private final ICategoryEntityMapper categoryEntityMapper;
 
@@ -44,18 +43,12 @@ public class CategoryAdapter implements ICategoryPersistencePort {
     public List<Category> getAllCategories(Integer page, Integer size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
         List<CategoryEntity> categories = categoryRepository.findAll(pageable).getContent();
-        if (categories.isEmpty()) {
-            throw new NoDataFoundException();
-        }
         return categoryEntityMapper.toModelList(categories);
     }
 
     @Override
     public List<Category> getCategories(Pageable pageable) {
         List<CategoryEntity> categories = categoryRepository.findAll(pageable).getContent();
-        if (categories.isEmpty()) {
-            throw new NoDataFoundException();
-        }
         return categoryEntityMapper.toModelList(categories);
     }
 

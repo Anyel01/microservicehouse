@@ -37,5 +37,4 @@ public class CategoryRestControllerAdapter {
         return ResponseEntity.ok(categoryResponses);
     }
 
-
 }
