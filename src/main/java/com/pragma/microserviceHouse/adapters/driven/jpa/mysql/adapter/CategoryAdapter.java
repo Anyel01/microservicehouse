@@ -29,26 +29,9 @@ public class CategoryAdapter implements ICategoryPersistencePort {
 
     @Override
     public void saveCategory(Category category) {
-        validateCategory(category);
         CategoryEntity categoryEntity = categoryEntityMapper.toEntity(category);
         categoryRepository.save(categoryEntity);
     }
-
-    private void validateCategory(Category category) {
-        if (categoryRepository.findByName(category.getName()).isPresent()) {
-            throw new CategoryAlreadyExistsException();
-        }
-
-        if (category.getName() == null || category.getName().isEmpty() || category.getDescription() == null || category.getDescription().isEmpty()) {
-            throw new IllegalArgumentException("El campo nombre o descripcion de la categoría es obligatorio.");
-        }
-
-        if (category.getName().length() > 50 || category.getDescription().length() > 90) {
-            throw new IllegalArgumentException("La longitud de los campos nombre o descripcion se han excedida.");
-        }
-
-    }
-
 
     @Override
     public Category getCategory(String name) {

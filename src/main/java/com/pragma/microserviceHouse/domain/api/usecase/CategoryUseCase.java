@@ -1,5 +1,6 @@
 package com.pragma.microserviceHouse.domain.api.usecase;
 
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.CategoryAlreadyExistsException;
 import com.pragma.microserviceHouse.domain.api.ICategoryServicePort;
 import com.pragma.microserviceHouse.domain.model.Category;
 import com.pragma.microserviceHouse.domain.spi.ICategoryPersistencePort;
@@ -16,7 +17,21 @@ public class CategoryUseCase implements ICategoryServicePort {
 
     @Override
     public void saveCategory(Category category) {
+
+        if (categoryPersistencePort.getCategory(category.getName())!=null) {
+            throw new CategoryAlreadyExistsException();
+        }
+
+        if (category.getName() == null || category.getName().isEmpty() || category.getDescription() == null || category.getDescription().isEmpty()) {
+            throw new IllegalArgumentException("El campo nombre o descripcion de la categoría es obligatorio.");
+        }
+
+        if (category.getName().length() > 50 || category.getDescription().length() > 90) {
+            throw new IllegalArgumentException("La longitud de los campos nombre o descripcion se han excedida.");
+        }
+
         categoryPersistencePort.saveCategory(category);
+
     }
 
     @Override
