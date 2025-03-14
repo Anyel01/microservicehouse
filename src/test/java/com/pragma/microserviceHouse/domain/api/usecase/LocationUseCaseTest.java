@@ -22,14 +22,19 @@ class LocationUseCaseTest {
     }
 
     @Test
-    void testSaveLocation() {
+    void saveLocation_ShouldDelegateToPersistencePort() {
+        // Arrange
         Location location = new Location(null, "Bogotá", "Capital de Colombia", "Cundinamarca", "Centro del país");
+
+        // Act
         locationUseCase.saveLocation(location);
+
+        // Assert
         verify(locationPersistencePort, times(1)).saveLocation(location);
     }
 
     @Test
-    void testSearchLocations() {
+    void searchLocations_ShouldReturnMatchingLocations() {
         // Arrange
         String query = "bogotá";
         int page = 0;
@@ -46,9 +51,22 @@ class LocationUseCaseTest {
         List<Location> result = locationUseCase.searchLocations(query, page, size, sortBy, ascending);
 
         // Assert
-        assertEquals(expectedList.size(), result.size());
-        assertEquals(expectedList.get(0), result.get(0));
+        assertEquals(expectedList, result);
         verify(locationPersistencePort, times(1)).searchLocations(query, page, size, sortBy, ascending);
+    }
+
+    @Test
+    void countAll_ShouldReturnTotalLocationCount() {
+        // Arrange
+        long expectedCount = 25L;
+        when(locationPersistencePort.countAllLocations()).thenReturn(expectedCount);
+
+        // Act
+        long actualCount = locationUseCase.countAll();
+
+        // Assert
+        assertEquals(expectedCount, actualCount);
+        verify(locationPersistencePort, times(1)).countAllLocations();
     }
 }
 

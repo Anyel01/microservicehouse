@@ -44,5 +44,4 @@ public class LocationAdapter implements ILocationPersistencePort {
         return locationRepository.count();
     }
 
-
 }

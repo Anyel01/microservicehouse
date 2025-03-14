@@ -8,6 +8,7 @@ public class CategoryConstants {
     public static final String EMPTY_FIELDS_ERROR = "El campo nombre o descripción de la categoría es obligatorio.";
     public static final String FIELD_LENGTH_EXCEEDED_ERROR = "La longitud de los campos nombre o descripción se ha excedido.";
 
+
     private CategoryConstants() {
         // Clase utilitaria, evitar instancias
     }
