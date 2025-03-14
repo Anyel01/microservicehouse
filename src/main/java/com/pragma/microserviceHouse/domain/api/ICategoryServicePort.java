@@ -1,7 +1,6 @@
 package com.pragma.microserviceHouse.domain.api;
 
 import com.pragma.microserviceHouse.domain.model.Category;
-import org.springframework.data.domain.Page;
 
 import java.util.List;
 

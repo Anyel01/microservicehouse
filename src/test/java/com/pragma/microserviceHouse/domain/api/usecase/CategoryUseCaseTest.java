@@ -1,24 +1,22 @@
 package com.pragma.microserviceHouse.domain.api.usecase;
 
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.CategoryAlreadyExistsException;
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.ElementNotFoundException;
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.NoDataFoundException;
 import com.pragma.microserviceHouse.domain.model.Category;
 import com.pragma.microserviceHouse.domain.spi.ICategoryPersistencePort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static org.mockito.Mockito.when;
 
 class CategoryUseCaseTest {
-
 
 	@Mock
 	private ICategoryPersistencePort categoryPersistencePort;
@@ -32,74 +30,107 @@ class CategoryUseCaseTest {
 	}
 
 	@Test
-	void saveCategoryTest() {
-		Category category = new Category("1", "Categoria 1", "Description 1", Collections.emptyList());
+	void saveCategory_ShouldSave_WhenValidAndDoesNotExist() {
+		Category category = new Category("1", "Categoria 1", "Descripción 1", Collections.emptyList());
+
+		when(categoryPersistencePort.getCategory(category.getName())).thenThrow(ElementNotFoundException.class);
+
 		categoryUseCase.saveCategory(category);
-		verify(categoryPersistencePort, times(1)).saveCategory(category);
+
+		verify(categoryPersistencePort).saveCategory(category);
 	}
+
 	@Test
-	void getCategoriesAscendingTest() {
-		int page = 0;
-		int size = 5;
+	void saveCategory_ShouldThrow_WhenCategoryAlreadyExists() {
+		Category category = new Category("1", "Categoria 1", "Descripción 1", Collections.emptyList());
+
+		when(categoryPersistencePort.getCategory(category.getName())).thenReturn(category);
+
+		assertThrows(CategoryAlreadyExistsException.class, () -> categoryUseCase.saveCategory(category));
+		verify(categoryPersistencePort, never()).saveCategory(any());
+	}
+
+	@Test
+	void saveCategory_ShouldThrow_WhenFieldsAreEmpty() {
+		Category category = new Category("1", "", "", Collections.emptyList());
+
+		when(categoryPersistencePort.getCategory(category.getName())).thenThrow(ElementNotFoundException.class);
+
+		assertThrows(IllegalArgumentException.class, () -> categoryUseCase.saveCategory(category));
+		verify(categoryPersistencePort, never()).saveCategory(any());
+	}
+
+	@Test
+	void saveCategory_ShouldThrow_WhenFieldsExceedLengthLimits() {
+		String longName = "A".repeat(101);
+		String longDescription = "B".repeat(256);
+		Category category = new Category("1", longName, longDescription, Collections.emptyList());
+
+		when(categoryPersistencePort.getCategory(category.getName())).thenThrow(ElementNotFoundException.class);
+
+		assertThrows(IllegalArgumentException.class, () -> categoryUseCase.saveCategory(category));
+		verify(categoryPersistencePort, never()).saveCategory(any());
+	}
+
+	@Test
+	void getCategory_ShouldReturnCategory_WhenFound() {
+		String name = "Categoria 1";
+		Category expected = new Category("1", name, "Descripción", Collections.emptyList());
+
+		when(categoryPersistencePort.getCategory(name)).thenReturn(expected);
+
+		Category result = categoryUseCase.getCategory(name);
+
+		assertEquals(expected, result);
+	}
+
+	@Test
+	void getAllCategories_ShouldReturnList_WhenNotEmpty() {
+		List<Category> expected = List.of(new Category("1", "Cat A", "Desc", Collections.emptyList()));
+
+		when(categoryPersistencePort.getAllCategories(0, 5)).thenReturn(expected);
+
+		List<Category> result = categoryUseCase.getAllCategories(0, 5);
+
+		assertEquals(expected, result);
+	}
+
+	@Test
+	void getAllCategories_ShouldThrow_WhenEmpty() {
+		when(categoryPersistencePort.getAllCategories(0, 5)).thenReturn(Collections.emptyList());
+
+		assertThrows(NoDataFoundException.class, () -> categoryUseCase.getAllCategories(0, 5));
+	}
+
+	@Test
+	void getCategoriesAscending_ShouldReturnList_WhenNotEmpty() {
+		int page = 0, size = 5;
 		boolean ascending = true;
+		List<Category> expected = List.of(new Category("1", "Cat A", "Desc", Collections.emptyList()));
 
-		Pageable expectedPageable = PageRequest.of(page, size, Sort.by("name").ascending());
-		List<Category> expectedCategories = Collections.singletonList(
-				new Category("1", "Categoria A", "Descripción", Collections.emptyList())
-		);
+		when(categoryPersistencePort.getCategories(page, size, ascending)).thenReturn(expected);
 
-		when(categoryPersistencePort.getCategories(expectedPageable)).thenReturn(expectedCategories);
+		List<Category> result = categoryUseCase.getCategories(page, size, ascending);
 
-		List<Category> actualCategories = categoryUseCase.getCategories(page, size, ascending);
-
-		assertEquals(expectedCategories, actualCategories);
-		verify(categoryPersistencePort).getCategories(expectedPageable);
+		assertEquals(expected, result);
 	}
 
 	@Test
-	void getCategoriesDescendingTest() {
-		int page = 0;
-		int size = 5;
+	void getCategoriesDescending_ShouldThrow_WhenEmpty() {
+		int page = 0, size = 5;
 		boolean ascending = false;
 
-		Pageable expectedPageable = PageRequest.of(page, size, Sort.by("name").descending());
-		List<Category> expectedCategories = Collections.singletonList(
-				new Category("2", "Categoria B", "Otra descripción", Collections.emptyList())
-		);
+		when(categoryPersistencePort.getCategories(page, size, ascending)).thenReturn(Collections.emptyList());
 
-		when(categoryPersistencePort.getCategories(expectedPageable)).thenReturn(expectedCategories);
-
-		List<Category> actualCategories = categoryUseCase.getCategories(page, size, ascending);
-
-		assertEquals(expectedCategories, actualCategories);
-		verify(categoryPersistencePort).getCategories(expectedPageable);
+		assertThrows(NoDataFoundException.class, () -> categoryUseCase.getCategories(page, size, ascending));
 	}
 
-
-
 	@Test
-	void getCategoryTest() {
-		String categoryName = "Categoria 1";
-		Category expectedCategory = new Category("1", categoryName, "Description 1", Collections.emptyList());
-		when(categoryPersistencePort.getCategory(categoryName)).thenReturn(expectedCategory);
+	void countAllCategories_ShouldReturnCorrectCount() {
+		when(categoryPersistencePort.countAllCategories()).thenReturn(15L);
 
-		Category actualCategory = categoryUseCase.getCategory(categoryName);
+		Long result = categoryUseCase.countAllCategories();
 
-		assertEquals(expectedCategory, actualCategory);
-	}
-
-
-
-	@Test
-	void getAllCategoriesTest() {
-		int page = 1;
-		int size = 10;
-		List<Category> expectedCategories = Collections.singletonList(
-				new Category("1", "Categoria 1", "Description 1", Collections.emptyList()));
-		when(categoryPersistencePort.getAllCategories(page, size)).thenReturn(expectedCategories);
-
-		List<Category> actualCategories = categoryUseCase.getAllCategories(page, size);
-
-		assertEquals(expectedCategories, actualCategories);
+		assertEquals(15L, result);
 	}
 }

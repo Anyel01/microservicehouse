@@ -36,17 +36,13 @@ class CategoryAdapterTest {
     void setUp() {
         MockitoAnnotations.openMocks(this);
 
-        // Usar el constructor correcto con 3 parámetros y un String como id
         category = new Category("1", "Electrónica", "Productos electrónicos");
 
-        // Crear manualmente la entidad (si no usas Lombok con @Builder, hazlo así)
         categoryEntity = new CategoryEntity();
         categoryEntity.setId(1L);
         categoryEntity.setName("Electrónica");
         categoryEntity.setDescription("Productos electrónicos");
     }
-
-
 
     @Test
     void should_SaveCategorySuccessfully() {
@@ -59,35 +55,18 @@ class CategoryAdapterTest {
     }
 
     @Test
-    void should_ThrowException_WhenCategoryAlreadyExists() {
-        when(categoryRepository.findByName(category.getName())).thenReturn(Optional.of(categoryEntity));
+    void should_SaveCategory_EvenIfAlreadyExists() {
+        Category category = new Category("1", "Hogar", "Cosas del hogar");
+        CategoryEntity categoryEntity = new CategoryEntity(1L, "Hogar", "Cosas del hogar");
 
-        assertThrows(CategoryAlreadyExistsException.class, () -> categoryAdapter.saveCategory(category));
+        when(categoryEntityMapper.toEntity(category)).thenReturn(categoryEntity);
+
+        categoryAdapter.saveCategory(category);
+
+        verify(categoryRepository).save(categoryEntity);
     }
 
-    @Test
-    void should_ThrowException_WhenDescriptionIsNull() {
-        category.setDescription(null);
-        when(categoryRepository.findByName(category.getName())).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class, () -> categoryAdapter.saveCategory(category));
-    }
-
-    @Test
-    void should_ThrowException_WhenNameTooLong() {
-        category.setName("A".repeat(51));
-        when(categoryRepository.findByName(category.getName())).thenReturn(Optional.empty());
-
-        assertThrows(IllegalArgumentException.class, () -> categoryAdapter.saveCategory(category));
-    }
-
-    @Test
-    void should_ThrowException_WhenDescriptionTooLong() {
-        category.setDescription("D".repeat(91));
-        when(categoryRepository.findByName(category.getName())).thenReturn(Optional.empty());
-
-        assertThrows(IllegalArgumentException.class, () -> categoryAdapter.saveCategory(category));
-    }
 
     @Test
     void should_ReturnTrue_WhenCategoryExistsById() {
@@ -128,24 +107,40 @@ class CategoryAdapterTest {
     }
 
     @Test
-    void should_ThrowNoDataFound_WhenNoCategoriesInPagination() {
-        Page<CategoryEntity> emptyPage = new PageImpl<>(Collections.emptyList());
+    void should_ReturnEmptyList_WhenNoCategoriesInPagination() {
+        int page = 0;
+        int size = 10;
+        Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
 
-        when(categoryRepository.findAll(any(Pageable.class))).thenReturn(emptyPage);
+        when(categoryRepository.findAll(pageable)).thenReturn(Page.empty());
 
-        assertThrows(NoDataFoundException.class, () -> categoryAdapter.getAllCategories(0, 10));
+        List<Category> result = categoryAdapter.getAllCategories(page, size);
+
+        assertTrue(result.isEmpty());
     }
+
 
     @Test
     void should_GetCategories_WithCustomPaginationAndSorting() {
-        List<CategoryEntity> entityList = List.of(categoryEntity);
-        Page<CategoryEntity> page = new PageImpl<>(entityList);
+        int page = 0;
+        int size = 5;
+        boolean ascending = true;
+        Sort sort = Sort.by("name").ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
 
-        when(categoryRepository.findAll(any(Pageable.class))).thenReturn(page);
-        when(categoryEntityMapper.toModelList(entityList)).thenReturn(List.of(category));
+        CategoryEntity categoryEntity = new CategoryEntity(1L, "Tecnología", "Artículos tecnológicos");
+        Category category = new Category("1", "Tecnología", "Artículos tecnológicos");
 
-        List<Category> result = categoryAdapter.getCategories(0, 10, true);
+        Page<CategoryEntity> categoryPage = new PageImpl<>(List.of(categoryEntity));
+
+        when(categoryRepository.findAll(pageable)).thenReturn(categoryPage);
+        when(categoryEntityMapper.toModel(categoryEntity)).thenReturn(category);
+
+        List<Category> result = categoryAdapter.getCategories(page, size, ascending);
 
         assertEquals(1, result.size());
+        assertEquals("Tecnología", result.get(0).getName());
     }
+
 }
+

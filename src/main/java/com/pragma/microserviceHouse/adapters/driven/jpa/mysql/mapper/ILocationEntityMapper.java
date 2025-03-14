@@ -17,5 +17,4 @@ public interface ILocationEntityMapper {
 
     List<LocationEntity> toEntityList(List<Location> modelList);
 
-
 }
