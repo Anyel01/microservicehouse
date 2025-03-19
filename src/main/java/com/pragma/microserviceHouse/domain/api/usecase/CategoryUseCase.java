@@ -30,7 +30,7 @@ public class CategoryUseCase implements ICategoryServicePort {
 
         if (category.getName() == null || category.getName().isEmpty() ||
                 category.getDescription() == null || category.getDescription().isEmpty()) {
-            throw new IllegalArgumentException(EMPTY_FIELDS_ERROR);
+          throw new IllegalArgumentException(EMPTY_FIELDS_ERROR);
         }
 
         if (category.getName().length() > NAME_MAX_LENGTH || category.getDescription().length() > DESCRIPTION_MAX_LENGTH) {
