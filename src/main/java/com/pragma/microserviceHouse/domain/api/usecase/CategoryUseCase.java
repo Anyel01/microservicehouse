@@ -7,9 +7,10 @@ import com.pragma.microserviceHouse.domain.api.ICategoryServicePort;
 import com.pragma.microserviceHouse.domain.model.Category;
 import com.pragma.microserviceHouse.domain.spi.ICategoryPersistencePort;
 
+import java.util.Collections;
 import java.util.List;
 
-import static com.pragma.microserviceHouse.domain.util.CategoryConstants.*;
+import static com.pragma.microserviceHouse.domain.util.CategoryValidationConstants.*;
 
 public class CategoryUseCase implements ICategoryServicePort {
 
@@ -68,4 +69,14 @@ public class CategoryUseCase implements ICategoryServicePort {
     public Long countAllCategories() {
         return categoryPersistencePort.countAllCategories();
     }
+
+    public List<Category> getCategories(int page, int size, boolean asc, String name) {
+        if (name != null && !name.isBlank()) {
+            Category category = categoryPersistencePort.getCategory(name);
+            return Collections.singletonList(category);
+        }
+
+        return categoryPersistencePort.getCategories(page, size, asc);
+    }
+
 }
