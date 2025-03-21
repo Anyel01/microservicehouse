@@ -1,6 +1,6 @@
 package com.pragma.microserviceHouse.domain.util;
 
-public class CategoryConstants {
+public class CategoryValidationConstants {
 
     public static final int NAME_MAX_LENGTH = 50;
     public static final int DESCRIPTION_MAX_LENGTH = 90;
@@ -9,7 +9,7 @@ public class CategoryConstants {
     public static final String FIELD_LENGTH_EXCEEDED_ERROR = "La longitud de los campos nombre o descripción se ha excedido.";
 
 
-    private CategoryConstants() {
+    private CategoryValidationConstants() {
         // Clase utilitaria, evitar instancias
     }
 }

@@ -8,5 +8,7 @@ public interface ILocationPersistencePort {
     void saveLocation(Location location);
     List<Location> searchLocations(String query, int page, int size, String sortBy, boolean ascending);
     long countAllLocations();
+    boolean existsByDepartmentIgnoreCase(String department);
+
 }
 

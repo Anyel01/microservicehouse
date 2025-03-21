@@ -44,4 +44,9 @@ public class LocationAdapter implements ILocationPersistencePort {
         return locationRepository.count();
     }
 
+    @Override
+    public boolean existsByDepartmentIgnoreCase(String department) {
+        return locationRepository.existsByDepartmentIgnoreCase(department);
+    }
+
 }

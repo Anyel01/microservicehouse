@@ -11,13 +11,13 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-public class CategoryHandler {
+public class ExceptionHandler {
 
     private final ICategoryServicePort categoryServicePort;
     private final ICategoryResponseMapper categoryResponseMapper;
 
-    public CategoryHandler(ICategoryServicePort categoryServicePort,
-                           ICategoryResponseMapper categoryResponseMapper) {
+    public ExceptionHandler(ICategoryServicePort categoryServicePort,
+                            ICategoryResponseMapper categoryResponseMapper) {
         this.categoryServicePort = categoryServicePort;
         this.categoryResponseMapper = categoryResponseMapper;
     }
