@@ -1,6 +1,6 @@
 package com.pragma.microserviceHouse.domain.api.usecase;
 
-import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.CategoryAlreadyExistsException;
+import com.pragma.microserviceHouse.domain.exception.CategoryAlreadyExistsException;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.ElementNotFoundException;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.NoDataFoundException;
 import com.pragma.microserviceHouse.domain.api.ICategoryServicePort;
@@ -57,13 +57,20 @@ public class CategoryUseCase implements ICategoryServicePort {
     }
 
     @Override
-    public List<Category> getCategories(Integer page, Integer size, boolean ascending) {
+    public List<Category> getCategories(Integer page, Integer size, boolean ascending, String name) {
+        if (name != null && !name.isBlank()) {
+            Category category = categoryPersistencePort.getCategory(name);
+            return Collections.singletonList(category);
+        }
+
         List<Category> categories = categoryPersistencePort.getCategories(page, size, ascending);
         if (categories.isEmpty()) {
             throw new NoDataFoundException();
         }
+
         return categories;
     }
+
 
     @Override
     public Long countAllCategories() {

@@ -1,9 +1,7 @@
 package com.pragma.microserviceHouse.adapters.driven.jpa.mysql.adapter;
 
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.entity.CategoryEntity;
-import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.CategoryAlreadyExistsException;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.ElementNotFoundException;
-import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.NoDataFoundException;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.mapper.ICategoryEntityMapper;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.repository.ICategoryRepository;
 import com.pragma.microserviceHouse.domain.model.Category;

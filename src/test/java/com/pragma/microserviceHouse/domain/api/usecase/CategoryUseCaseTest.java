@@ -1,8 +1,8 @@
 package com.pragma.microserviceHouse.domain.api.usecase;
 
-import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.CategoryAlreadyExistsException;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.ElementNotFoundException;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.NoDataFoundException;
+import com.pragma.microserviceHouse.domain.exception.CategoryAlreadyExistsException;
 import com.pragma.microserviceHouse.domain.model.Category;
 import com.pragma.microserviceHouse.domain.spi.ICategoryPersistencePort;
 import org.junit.jupiter.api.BeforeEach;
