@@ -44,27 +44,12 @@ class CategoryAdapterTest {
 
     @Test
     void should_SaveCategorySuccessfully() {
-        when(categoryRepository.findByName(category.getName())).thenReturn(Optional.empty());
         when(categoryEntityMapper.toEntity(category)).thenReturn(categoryEntity);
 
         categoryAdapter.saveCategory(category);
 
         verify(categoryRepository).save(categoryEntity);
     }
-
-    @Test
-    void should_SaveCategory_EvenIfAlreadyExists() {
-        Category category = new Category("1", "Hogar", "Cosas del hogar");
-        CategoryEntity categoryEntity = new CategoryEntity(1L, "Hogar", "Cosas del hogar");
-
-        when(categoryEntityMapper.toEntity(category)).thenReturn(categoryEntity);
-
-        categoryAdapter.saveCategory(category);
-
-        verify(categoryRepository).save(categoryEntity);
-    }
-
-
 
     @Test
     void should_ReturnTrue_WhenCategoryExistsById() {
@@ -101,44 +86,45 @@ class CategoryAdapterTest {
         List<Category> result = categoryAdapter.getAllCategories(0, 10);
 
         assertEquals(1, result.size());
-        assertEquals(category.getName(), result.get(0).getName());
+        assertEquals("Electrónica", result.get(0).getName());
     }
 
     @Test
-    void should_ReturnEmptyList_WhenNoCategoriesInPagination() {
-        int page = 0;
-        int size = 10;
-        Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
+    void should_ReturnCategories_UsingCustomPaginationMethod() {
+        List<CategoryEntity> categoryEntities = List.of(categoryEntity);
+        Page<CategoryEntity> page = new PageImpl<>(categoryEntities);
 
-        when(categoryRepository.findAll(pageable)).thenReturn(Page.empty());
+        when(categoryRepository.findAll(any(Pageable.class))).thenReturn(page);
+        when(categoryEntityMapper.toModelList(categoryEntities)).thenReturn(List.of(category));
 
-        List<Category> result = categoryAdapter.getAllCategories(page, size);
+        Pageable pageable = PageRequest.of(0, 10);
 
-        assertTrue(result.isEmpty());
-    }
-
-
-    @Test
-    void should_GetCategories_WithCustomPaginationAndSorting() {
-        int page = 0;
-        int size = 5;
-        boolean ascending = true;
-        Sort sort = Sort.by("name").ascending();
-        Pageable pageable = PageRequest.of(page, size, sort);
-
-        CategoryEntity categoryEntity = new CategoryEntity(1L, "Tecnología", "Artículos tecnológicos");
-        Category category = new Category("1", "Tecnología", "Artículos tecnológicos");
-
-        Page<CategoryEntity> categoryPage = new PageImpl<>(List.of(categoryEntity));
-
-        when(categoryRepository.findAll(pageable)).thenReturn(categoryPage);
-        when(categoryEntityMapper.toModel(categoryEntity)).thenReturn(category);
-
-        List<Category> result = categoryAdapter.getCategories(page, size, ascending);
+        List<Category> result = categoryAdapter.getCategories(pageable);
 
         assertEquals(1, result.size());
-        assertEquals("Tecnología", result.get(0).getName());
+        assertEquals("Electrónica", result.get(0).getName());
     }
 
+    @Test
+    void should_ReturnCategories_WithSortingAsc() {
+        Page<CategoryEntity> page = new PageImpl<>(List.of(categoryEntity));
+        when(categoryRepository.findAll(any(Pageable.class))).thenReturn(page);
+        when(categoryEntityMapper.toModel(any())).thenReturn(category);
+
+        List<Category> result = categoryAdapter.getCategories(0, 10, true);
+
+        assertEquals(1, result.size());
+        assertEquals("Electrónica", result.get(0).getName());
+    }
+
+    @Test
+    void should_ReturnCorrectCategoryCount() {
+        when(categoryRepository.count()).thenReturn(5L);
+
+        Long count = categoryAdapter.countAllCategories();
+
+        assertEquals(5L, count);
+    }
 }
+
 

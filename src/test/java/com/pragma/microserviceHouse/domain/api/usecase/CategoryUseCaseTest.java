@@ -33,7 +33,8 @@ class CategoryUseCaseTest {
 	void saveCategory_ShouldSave_WhenValidAndDoesNotExist() {
 		Category category = new Category("1", "Categoria 1", "Descripción 1", Collections.emptyList());
 
-		when(categoryPersistencePort.getCategory(category.getName())).thenThrow(ElementNotFoundException.class);
+		when(categoryPersistencePort.getCategory(category.getName()))
+				.thenThrow(ElementNotFoundException.class);
 
 		categoryUseCase.saveCategory(category);
 
@@ -54,7 +55,8 @@ class CategoryUseCaseTest {
 	void saveCategory_ShouldThrow_WhenFieldsAreEmpty() {
 		Category category = new Category("1", "", "", Collections.emptyList());
 
-		when(categoryPersistencePort.getCategory(category.getName())).thenThrow(ElementNotFoundException.class);
+		when(categoryPersistencePort.getCategory(category.getName()))
+				.thenThrow(ElementNotFoundException.class);
 
 		assertThrows(IllegalArgumentException.class, () -> categoryUseCase.saveCategory(category));
 		verify(categoryPersistencePort, never()).saveCategory(any());
@@ -66,7 +68,8 @@ class CategoryUseCaseTest {
 		String longDescription = "B".repeat(256);
 		Category category = new Category("1", longName, longDescription, Collections.emptyList());
 
-		when(categoryPersistencePort.getCategory(category.getName())).thenThrow(ElementNotFoundException.class);
+		when(categoryPersistencePort.getCategory(category.getName()))
+				.thenThrow(ElementNotFoundException.class);
 
 		assertThrows(IllegalArgumentException.class, () -> categoryUseCase.saveCategory(category));
 		verify(categoryPersistencePort, never()).saveCategory(any());
@@ -103,26 +106,34 @@ class CategoryUseCaseTest {
 	}
 
 	@Test
-	void getCategoriesAscending_ShouldReturnList_WhenNotEmpty() {
-		int page = 0, size = 5;
-		boolean ascending = true;
+	void getCategoriesByName_ShouldReturnSingleResult_WhenNameIsProvided() {
+		String name = "Cat A";
+		Category expected = new Category("1", name, "Desc", Collections.emptyList());
+
+		when(categoryPersistencePort.getCategory(name)).thenReturn(expected);
+
+		List<Category> result = categoryUseCase.getCategories(0, 5, true, name);
+
+		assertEquals(1, result.size());
+		assertEquals(expected, result.get(0));
+	}
+
+	@Test
+	void getCategories_ShouldReturnSortedList_WhenNameIsNull() {
 		List<Category> expected = List.of(new Category("1", "Cat A", "Desc", Collections.emptyList()));
 
-		when(categoryPersistencePort.getCategories(page, size, ascending)).thenReturn(expected);
+		when(categoryPersistencePort.getCategories(0, 5, true)).thenReturn(expected);
 
-		List<Category> result = categoryUseCase.getCategories(page, size, ascending);
+		List<Category> result = categoryUseCase.getCategories(0, 5, true, null);
 
 		assertEquals(expected, result);
 	}
 
 	@Test
-	void getCategoriesDescending_ShouldThrow_WhenEmpty() {
-		int page = 0, size = 5;
-		boolean ascending = false;
+	void getCategories_ShouldThrow_WhenNameIsNullAndListEmpty() {
+		when(categoryPersistencePort.getCategories(0, 5, true)).thenReturn(Collections.emptyList());
 
-		when(categoryPersistencePort.getCategories(page, size, ascending)).thenReturn(Collections.emptyList());
-
-		assertThrows(NoDataFoundException.class, () -> categoryUseCase.getCategories(page, size, ascending));
+		assertThrows(NoDataFoundException.class, () -> categoryUseCase.getCategories(0, 5, true, null));
 	}
 
 	@Test

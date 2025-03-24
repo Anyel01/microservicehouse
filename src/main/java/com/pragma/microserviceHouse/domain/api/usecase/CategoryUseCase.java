@@ -57,13 +57,14 @@ public class CategoryUseCase implements ICategoryServicePort {
     }
 
     @Override
-    public List<Category> getCategories(Integer page, Integer size, boolean ascending, String name) {
+    public List<Category> getCategories(Integer page, Integer size, boolean asc, String name) {
         if (name != null && !name.isBlank()) {
             Category category = categoryPersistencePort.getCategory(name);
             return Collections.singletonList(category);
         }
 
-        List<Category> categories = categoryPersistencePort.getCategories(page, size, ascending);
+        List<Category> categories = categoryPersistencePort.getCategories(page, size, asc);
+
         if (categories.isEmpty()) {
             throw new NoDataFoundException();
         }
@@ -72,18 +73,11 @@ public class CategoryUseCase implements ICategoryServicePort {
     }
 
 
+
     @Override
     public Long countAllCategories() {
         return categoryPersistencePort.countAllCategories();
     }
 
-    public List<Category> getCategories(int page, int size, boolean asc, String name) {
-        if (name != null && !name.isBlank()) {
-            Category category = categoryPersistencePort.getCategory(name);
-            return Collections.singletonList(category);
-        }
-
-        return categoryPersistencePort.getCategories(page, size, asc);
-    }
 
 }
