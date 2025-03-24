@@ -23,7 +23,7 @@ public class ExceptionHandler {
     }
 
     public PageResponse<CategoryResponse> getCategories(int page, int size, boolean ascending) {
-        List<Category> categories = categoryServicePort.getCategories(page, size, ascending);
+        List<Category> categories = categoryServicePort.getCategories(page, size, ascending, null);
         Long total = categoryServicePort.countAllCategories();
 
         List<CategoryResponse> responses = categories.stream()
