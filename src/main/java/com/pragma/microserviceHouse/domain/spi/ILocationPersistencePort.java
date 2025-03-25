@@ -11,4 +11,3 @@ public interface ILocationPersistencePort {
     boolean existsByDepartmentIgnoreCase(String department);
 
 }
-

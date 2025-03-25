@@ -36,7 +36,7 @@ public class LocationAdapter implements ILocationPersistencePort {
         Page<LocationEntity> pageResult = locationRepository
                 .findByCityIgnoreCaseContainingOrDepartmentIgnoreCaseContaining(query, query, pageable);
 
-        return pageResult.map(locationEntityMapper::toModel).getContent(); // devolvemos solo la lista
+        return pageResult.map(locationEntityMapper::toModel).getContent(); // devuelve solo la lista
     }
 
     @Override
