@@ -1,4 +1,4 @@
-package com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception;
+package com.pragma.microserviceHouse.domain.exception;
 
 public class LocationAlreadyExistsException extends RuntimeException {
     public LocationAlreadyExistsException(String message) {

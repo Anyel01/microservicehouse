@@ -1,7 +1,7 @@
 package com.pragma.microserviceHouse.domain.api.usecase;
 
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.InvalidDataException;
-import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.LocationAlreadyExistsException;
+import com.pragma.microserviceHouse.domain.exception.LocationAlreadyExistsException;
 import com.pragma.microserviceHouse.domain.api.ILocationServicePort;
 import com.pragma.microserviceHouse.domain.model.Location;
 import com.pragma.microserviceHouse.domain.spi.ILocationPersistencePort;
