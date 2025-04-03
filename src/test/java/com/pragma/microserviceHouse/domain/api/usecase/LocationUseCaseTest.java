@@ -4,7 +4,7 @@ import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.InvalidD
 import com.pragma.microserviceHouse.domain.exception.LocationAlreadyExistsException;
 import com.pragma.microserviceHouse.domain.model.Location;
 import com.pragma.microserviceHouse.domain.spi.ILocationPersistencePort;
-import com.pragma.microserviceHouse.domain.util.LocationValidationConstants;
+import com.pragma.microserviceHouse.domain.util.CityValidationConstants;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +52,7 @@ class LocationUseCaseTest {
                 LocationAlreadyExistsException.class,
                 () -> locationUseCase.saveLocation(location)
         );
-        assertEquals(LocationValidationConstants.DEPARTMENT_ALREADY_EXISTS, exception.getMessage());
+        assertEquals(CityValidationConstants.DEPARTMENT_ALREADY_EXISTS, exception.getMessage());
 
         verify(locationPersistencePort, times(1)).existsByDepartmentIgnoreCase(location.getDepartment());
         verify(locationPersistencePort, never()).saveLocation(any());
@@ -68,7 +68,7 @@ class LocationUseCaseTest {
                 InvalidDataException.class,
                 () -> locationUseCase.saveLocation(invalidLocation)
         );
-        assertEquals(LocationValidationConstants.CITY_REQUIRED, exception.getMessage());
+        assertEquals(CityValidationConstants.CITY_REQUIRED, exception.getMessage());
 
         verify(locationPersistencePort, never()).existsByDepartmentIgnoreCase(any());
         verify(locationPersistencePort, never()).saveLocation(any());
