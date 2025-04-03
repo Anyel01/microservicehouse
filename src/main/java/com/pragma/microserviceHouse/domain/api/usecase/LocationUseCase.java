@@ -5,7 +5,7 @@ import com.pragma.microserviceHouse.domain.exception.LocationAlreadyExistsExcept
 import com.pragma.microserviceHouse.domain.api.ILocationServicePort;
 import com.pragma.microserviceHouse.domain.model.Location;
 import com.pragma.microserviceHouse.domain.spi.ILocationPersistencePort;
-import com.pragma.microserviceHouse.domain.util.LocationValidationConstants;
+import com.pragma.microserviceHouse.domain.util.CityValidationConstants;
 
 
 import java.util.List;
@@ -25,7 +25,7 @@ public class LocationUseCase implements ILocationServicePort {
         validateLocation(location);
 
         if (locationPersistencePort.existsByDepartmentIgnoreCase(location.getDepartment())) {
-            throw new LocationAlreadyExistsException(LocationValidationConstants.DEPARTMENT_ALREADY_EXISTS);
+            throw new LocationAlreadyExistsException(CityValidationConstants.DEPARTMENT_ALREADY_EXISTS);
         }
 
         locationPersistencePort.saveLocation(location);
@@ -33,35 +33,35 @@ public class LocationUseCase implements ILocationServicePort {
 
     private void validateLocation(Location location) {
         if (location.getCity() == null || location.getCity().trim().isEmpty()) {
-            throw new InvalidDataException(LocationValidationConstants.CITY_REQUIRED);
+            throw new InvalidDataException(CityValidationConstants.CITY_REQUIRED);
         }
 
         if (location.getDepartment() == null || location.getDepartment().trim().isEmpty()) {
-            throw new InvalidDataException(LocationValidationConstants.DEPARTMENT_REQUIRED);
+            throw new InvalidDataException(CityValidationConstants.DEPARTMENT_REQUIRED);
         }
 
         if (location.getCityDescription() == null || location.getCityDescription().trim().isEmpty()) {
-            throw new InvalidDataException(LocationValidationConstants.CITY_DESCRIPTION_REQUIRED);
+            throw new InvalidDataException(CityValidationConstants.CITY_DESCRIPTION_REQUIRED);
         }
 
         if (location.getDepartmentDescription() == null || location.getDepartmentDescription().trim().isEmpty()) {
-            throw new InvalidDataException(LocationValidationConstants.DEPARTMENT_DESCRIPTION_REQUIRED);
+            throw new InvalidDataException(CityValidationConstants.DEPARTMENT_DESCRIPTION_REQUIRED);
         }
 
-        if (location.getCity().length() > LocationValidationConstants.MAX_CITY_NAME_LENGTH) {
-            throw new InvalidDataException(LocationValidationConstants.CITY_NAME_TOO_LONG);
+        if (location.getCity().length() > CityValidationConstants.MAX_CITY_NAME_LENGTH) {
+            throw new InvalidDataException(CityValidationConstants.CITY_NAME_TOO_LONG);
         }
 
-        if (location.getDepartment().length() > LocationValidationConstants.MAX_DEPARTMENT_NAME_LENGTH) {
-            throw new InvalidDataException(LocationValidationConstants.DEPARTMENT_NAME_TOO_LONG);
+        if (location.getDepartment().length() > CityValidationConstants.MAX_DEPARTMENT_NAME_LENGTH) {
+            throw new InvalidDataException(CityValidationConstants.DEPARTMENT_NAME_TOO_LONG);
         }
 
-        if (location.getCityDescription().length() > LocationValidationConstants.MAX_CITY_DESCRIPTION_LENGTH) {
-            throw new InvalidDataException(LocationValidationConstants.CITY_DESCRIPTION_TOO_LONG);
+        if (location.getCityDescription().length() > CityValidationConstants.MAX_CITY_DESCRIPTION_LENGTH) {
+            throw new InvalidDataException(CityValidationConstants.CITY_DESCRIPTION_TOO_LONG);
         }
 
-        if (location.getDepartmentDescription().length() > LocationValidationConstants.MAX_DEPARTMENT_DESCRIPTION_LENGTH) {
-            throw new InvalidDataException(LocationValidationConstants.DEPARTMENT_DESCRIPTION_TOO_LONG);
+        if (location.getDepartmentDescription().length() > CityValidationConstants.MAX_DEPARTMENT_DESCRIPTION_LENGTH) {
+            throw new InvalidDataException(CityValidationConstants.DEPARTMENT_DESCRIPTION_TOO_LONG);
         }
     }
 
