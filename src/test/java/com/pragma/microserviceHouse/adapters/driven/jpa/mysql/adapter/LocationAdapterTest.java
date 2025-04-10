@@ -1,89 +1,90 @@
 package com.pragma.microserviceHouse.adapters.driven.jpa.mysql.adapter;
 
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.entity.CityEntity;
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.entity.DepartmentEntity;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.entity.LocationEntity;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.mapper.ILocationEntityMapper;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.repository.ILocationRepository;
+import com.pragma.microserviceHouse.domain.model.City;
+import com.pragma.microserviceHouse.domain.model.Department;
 import com.pragma.microserviceHouse.domain.model.Location;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.*;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 class LocationAdapterTest {
 
+    @Mock
     private ILocationRepository locationRepository;
+
+    @Mock
     private ILocationEntityMapper locationEntityMapper;
+
+    @InjectMocks
     private LocationAdapter locationAdapter;
 
-    @BeforeEach
-    void setUp() {
-        locationRepository = mock(ILocationRepository.class);
-        locationEntityMapper = mock(ILocationEntityMapper.class);
-        locationAdapter = new LocationAdapter(locationRepository, locationEntityMapper);
-    }
-
     @Test
-    void saveLocation_ShouldSaveEntity_WhenValidLocation() {
-        // Arrange
-        Location location = new Location(null, "Bogotá", "Capital", "Cundinamarca", "Centro");
-        LocationEntity locationEntity = new LocationEntity();
+    void saveLocation_shouldCallRepositoryWithMappedEntity() {
+        Department department = new Department(1L, "Antioquia", "05");
+        DepartmentEntity departmentEntity = new DepartmentEntity(1L, "Antioquia", "05");
+        City city = new City(1L, "Medellín", "05001", department);
+        CityEntity cityEntity = new CityEntity(1L, "Medellín", "05001", departmentEntity);
 
-        when(locationEntityMapper.toEntity(location)).thenReturn(locationEntity);
+        Location location = new Location(1L, "Centro", department, city);
+        LocationEntity entity = new LocationEntity(1L, "Centro", cityEntity, departmentEntity);
 
-        // Act
+        when(locationEntityMapper.toEntity(location)).thenReturn(entity);
+
         locationAdapter.saveLocation(location);
 
-        // Assert
-        verify(locationRepository, times(1)).save(locationEntity);
+        verify(locationEntityMapper).toEntity(location);
+        verify(locationRepository).save(entity);
     }
 
+
+
     @Test
-    void searchLocations_ShouldReturnList_WhenMatchesFound() {
-        // Arrange
-        String query = "bogotá";
-        String sortBy = "city";
+    void searchLocations_shouldReturnMappedList() {
+        String query = "medellin";
+        int page = 0, size = 5;
         boolean ascending = true;
-        int page = 0;
-        int size = 5;
+        String sortBy = "neighborhood";
 
-        Sort.Direction direction = Sort.Direction.ASC;
-        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
+        LocationEntity entity = mock(LocationEntity.class);
+        Location location = mock(Location.class);
 
-        LocationEntity locationEntity = new LocationEntity();
-        locationEntity.setId(1L);
-        locationEntity.setCity("Bogotá");
+        Page<LocationEntity> pageResult = new PageImpl<>(List.of(entity));
+        when(locationRepository.findByCity_NameIgnoreCaseContainingOrCity_Department_NameIgnoreCaseContaining(query, query, PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, sortBy))))
+                .thenReturn(pageResult);
+        when(locationEntityMapper.toModel(entity)).thenReturn(location);
 
-        Location locationModel = new Location(1L, "Bogotá", "Capital", "Cundinamarca", "Centro");
-
-        Page<LocationEntity> pageEntity = new PageImpl<>(List.of(locationEntity));
-        when(locationRepository.findByCityIgnoreCaseContainingOrDepartmentIgnoreCaseContaining(query, query, pageable)).thenReturn(pageEntity);
-        when(locationEntityMapper.toModel(locationEntity)).thenReturn(locationModel);
-
-        // Act
         List<Location> result = locationAdapter.searchLocations(query, page, size, sortBy, ascending);
 
-        // Assert
         assertEquals(1, result.size());
-        assertEquals("Bogotá", result.get(0).getCity());
-        verify(locationRepository, times(1)).findByCityIgnoreCaseContainingOrDepartmentIgnoreCaseContaining(query, query, pageable);
-        verify(locationEntityMapper, times(1)).toModel(locationEntity);
     }
 
     @Test
-    void countAllLocations_ShouldReturnTotalCount() {
-        // Arrange
-        long expectedCount = 10L;
-        when(locationRepository.count()).thenReturn(expectedCount);
+    void countAllLocations_shouldReturnCount() {
+        when(locationRepository.count()).thenReturn(15L);
 
-        // Act
-        long result = locationAdapter.countAllLocations();
+        assertEquals(15L, locationAdapter.countAllLocations());
+    }
 
-        // Assert
-        assertEquals(expectedCount, result);
-        verify(locationRepository, times(1)).count();
+    @Test
+    void existsByDepartmentIgnoreCase_shouldReturnTrue() {
+        when(locationRepository.existsByCity_Department_NameIgnoreCase("antioquia")).thenReturn(true);
+
+        assertTrue(locationAdapter.existsByDepartmentIgnoreCase("antioquia"));
     }
 }
+

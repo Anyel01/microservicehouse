@@ -9,10 +9,10 @@ import org.springframework.data.domain.Pageable;
 
 @Repository
 public interface ILocationRepository extends JpaRepository<LocationEntity, Long> {
-    boolean existsByDepartmentIgnoreCase(String department);
+    boolean existsByCity_Department_NameIgnoreCase(String departmentName);
 
-    Page<LocationEntity> findByCityIgnoreCaseContainingOrDepartmentIgnoreCaseContaining(
-            String city, String department, Pageable pageable
+    Page<LocationEntity> findByCity_NameIgnoreCaseContainingOrCity_Department_NameIgnoreCaseContaining(
+            String cityName, String departmentName, Pageable pageable
     );
 
 }

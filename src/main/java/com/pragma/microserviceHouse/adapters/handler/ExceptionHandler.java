@@ -1,4 +1,4 @@
-package com.pragma.microserviceHouse.adapters.Handler;
+package com.pragma.microserviceHouse.adapters.handler;
 
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.ElementNotFoundException;
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.InvalidDataException;

@@ -34,7 +34,7 @@ public class LocationAdapter implements ILocationPersistencePort {
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
 
         Page<LocationEntity> pageResult = locationRepository
-                .findByCityIgnoreCaseContainingOrDepartmentIgnoreCaseContaining(query, query, pageable);
+                .findByCity_NameIgnoreCaseContainingOrCity_Department_NameIgnoreCaseContaining(query, query, pageable);
 
         return pageResult.map(locationEntityMapper::toModel).getContent(); // devuelve solo la lista
     }
@@ -46,7 +46,7 @@ public class LocationAdapter implements ILocationPersistencePort {
 
     @Override
     public boolean existsByDepartmentIgnoreCase(String department) {
-        return locationRepository.existsByDepartmentIgnoreCase(department);
+        return locationRepository.existsByCity_Department_NameIgnoreCase(department);
     }
 
 }

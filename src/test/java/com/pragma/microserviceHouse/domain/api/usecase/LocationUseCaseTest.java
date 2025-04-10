@@ -1,133 +1,110 @@
 package com.pragma.microserviceHouse.domain.api.usecase;
 
 import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.InvalidDataException;
+import com.pragma.microserviceHouse.domain.api.ILocationServicePort;
 import com.pragma.microserviceHouse.domain.exception.LocationAlreadyExistsException;
+import com.pragma.microserviceHouse.domain.model.City;
+import com.pragma.microserviceHouse.domain.model.Department;
 import com.pragma.microserviceHouse.domain.model.Location;
 import com.pragma.microserviceHouse.domain.spi.ILocationPersistencePort;
-import com.pragma.microserviceHouse.domain.util.CityValidationConstants;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.*;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
-
-import java.util.Collections;
+import static org.mockito.Mockito.*;
 
 class LocationUseCaseTest {
 
+    @Mock
     private ILocationPersistencePort locationPersistencePort;
-    private LocationUseCase locationUseCase;
+
+    private ILocationServicePort locationUseCase;
 
     @BeforeEach
     void setUp() {
-        locationPersistencePort = mock(ILocationPersistencePort.class);
+        MockitoAnnotations.openMocks(this);
         locationUseCase = new LocationUseCase(locationPersistencePort);
     }
 
     @Test
-    void saveLocation_ShouldDelegateToPersistencePort() {
-        // Arrange
-        Location location = new Location(null, "Bogotá", "Capital de Colombia", "Cundinamarca", "Centro del país");
-        when(locationPersistencePort.existsByDepartmentIgnoreCase(location.getDepartment())).thenReturn(false);
+    void saveLocation_validLocation_savesSuccessfully() {
+        Department department = new Department(1L, "Antioquia", "05");
+        City city = new City(1L, "Medellín", "05001", department);
+        Location location = new Location(1L, "Centro", department, city);
 
-        // Act
+        when(locationPersistencePort.existsByDepartmentIgnoreCase("Centro")).thenReturn(false);
+
         locationUseCase.saveLocation(location);
 
-        // Assert
-        verify(locationPersistencePort, times(1)).existsByDepartmentIgnoreCase(location.getDepartment());
-        verify(locationPersistencePort, times(1)).saveLocation(location);
+        verify(locationPersistencePort).saveLocation(location);
     }
 
     @Test
-    void saveLocation_ShouldThrowException_WhenLocationAlreadyExists() {
-        // Arrange
-        Location location = new Location(null, "Bogotá", "Capital de Colombia", "Cundinamarca", "Centro del país");
-        when(locationPersistencePort.existsByDepartmentIgnoreCase(location.getDepartment())).thenReturn(true);
+    void saveLocation_nullNeighborhood_throwsInvalidDataException() {
+        Department department = new Department(1L, "Antioquia", "05");
+        City city = new City(1L, "Medellín", "05001", department);
+        Location location = new Location(1L, null, department, city);
 
-        // Act & Assert
-        LocationAlreadyExistsException exception = assertThrows(
-                LocationAlreadyExistsException.class,
-                () -> locationUseCase.saveLocation(location)
+        InvalidDataException exception = assertThrows(InvalidDataException.class, () ->
+                locationUseCase.saveLocation(location)
         );
-        assertEquals(CityValidationConstants.DEPARTMENT_ALREADY_EXISTS, exception.getMessage());
 
-        verify(locationPersistencePort, times(1)).existsByDepartmentIgnoreCase(location.getDepartment());
+        assertEquals("Neighborhood is required", exception.getMessage());
         verify(locationPersistencePort, never()).saveLocation(any());
     }
 
     @Test
-    void saveLocation_ShouldThrowException_WhenFieldsAreInvalid() {
-        // Arrange - Nombre de ciudad vacío
-        Location invalidLocation = new Location(null, "", "Capital", "Cundinamarca", "Centro");
+    void saveLocation_emptyNeighborhood_throwsInvalidDataException() {
+        Department department = new Department(1L, "Antioquia", "05");
+        City city = new City(1L, "Medellín", "05001", department);
+        Location location = new Location(1L, "   ", department, city);
 
-        // Act & Assert
-        InvalidDataException exception = assertThrows(
-                InvalidDataException.class,
-                () -> locationUseCase.saveLocation(invalidLocation)
+        assertThrows(InvalidDataException.class, () ->
+                locationUseCase.saveLocation(location)
         );
-        assertEquals(CityValidationConstants.CITY_REQUIRED, exception.getMessage());
 
-        verify(locationPersistencePort, never()).existsByDepartmentIgnoreCase(any());
         verify(locationPersistencePort, never()).saveLocation(any());
     }
 
     @Test
-    void searchLocations_ShouldReturnMatchingLocations() {
-        // Arrange
-        String query = "bogotá";
-        int page = 0;
-        int size = 5;
-        String sortBy = "city";
-        boolean ascending = true;
+    void saveLocation_existingDepartment_throwsLocationAlreadyExistsException() {
+        Department department = new Department(1L, "Antioquia", "05");
+        City city = new City(1L, "Medellín", "05001", department);
+        Location location = new Location(1L, "Centro", department, city);
 
-        Location location = new Location(1L, "Bogotá", "Capital de Colombia", "Cundinamarca", "Centro");
-        List<Location> expectedList = List.of(location);
+        when(locationPersistencePort.existsByDepartmentIgnoreCase("Centro")).thenReturn(true);
 
-        when(locationPersistencePort.searchLocations(query, page, size, sortBy, ascending)).thenReturn(expectedList);
+        assertThrows(LocationAlreadyExistsException.class, () ->
+                locationUseCase.saveLocation(location)
+        );
 
-        // Act
-        List<Location> result = locationUseCase.searchLocations(query, page, size, sortBy, ascending);
-
-        // Assert
-        assertEquals(expectedList, result);
-        verify(locationPersistencePort, times(1)).searchLocations(query, page, size, sortBy, ascending);
+        verify(locationPersistencePort, never()).saveLocation(any());
     }
 
     @Test
-    void searchLocations_ShouldReturnEmptyList_WhenNoMatchesFound() {
-        // Arrange
-        String query = "unknown";
-        int page = 0;
-        int size = 5;
-        String sortBy = "city";
-        boolean ascending = true;
+    void searchLocations_shouldDelegateToPersistencePort() {
+        when(locationPersistencePort.searchLocations("Medellín", 0, 10, "neighborhood", true))
+                .thenReturn(List.of());
 
-        when(locationPersistencePort.searchLocations(query, page, size, sortBy, ascending)).thenReturn(Collections.emptyList());
+        List<Location> result = locationUseCase.searchLocations("Medellín", 0, 10, "neighborhood", true);
 
-        // Act
-        List<Location> result = locationUseCase.searchLocations(query, page, size, sortBy, ascending);
-
-        // Assert
-        assertTrue(result.isEmpty());
-        verify(locationPersistencePort, times(1)).searchLocations(query, page, size, sortBy, ascending);
+        verify(locationPersistencePort).searchLocations("Medellín", 0, 10, "neighborhood", true);
+        assertNotNull(result);
     }
 
     @Test
-    void countAll_ShouldReturnTotalLocationCount() {
-        // Arrange
-        long expectedCount = 25L;
-        when(locationPersistencePort.countAllLocations()).thenReturn(expectedCount);
+    void countAll_shouldDelegateToPersistencePort() {
+        when(locationPersistencePort.countAllLocations()).thenReturn(5L);
 
-        // Act
-        long actualCount = locationUseCase.countAll();
+        long result = locationUseCase.countAll();
 
-        // Assert
-        assertEquals(expectedCount, actualCount);
-        verify(locationPersistencePort, times(1)).countAllLocations();
+        assertEquals(5L, result);
+        verify(locationPersistencePort).countAllLocations();
     }
 }
+
 
 

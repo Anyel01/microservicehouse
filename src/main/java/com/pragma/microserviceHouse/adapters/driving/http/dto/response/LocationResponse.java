@@ -8,8 +8,9 @@ import lombok.Setter;
 @Setter
 public class LocationResponse {
     private Long id;
-    private String city;
-    private String department;
+    private String neighborhood;
+    private String cityName;
+    private String departmentName;
     private String cityDescription;
     private String departmentDescription;
 }

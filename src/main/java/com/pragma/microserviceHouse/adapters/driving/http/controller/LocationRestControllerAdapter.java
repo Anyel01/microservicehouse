@@ -28,24 +28,24 @@ public class LocationRestControllerAdapter {
         locationServicePort.saveLocation(locationRequestMapper.toModel(request));
     }
 
-    // HU 4: Buscar ubicaciones
     @GetMapping("/search")
     public Page<LocationResponse> searchLocations(
-            @RequestParam String text,
+            @RequestParam String query,
             @RequestParam int page,
             @RequestParam int size,
             @RequestParam(defaultValue = "city") String sortBy,
             @RequestParam(defaultValue = "true") boolean ascending
     ) {
-        List<Location> locations = locationServicePort.searchLocations(text, page, size, sortBy, ascending);
-        List<LocationResponse> mappedResponses = locations.stream()
+        List<Location> locations = locationServicePort.searchLocations(query, page, size, sortBy, ascending);
+        Pageable pageable = PageRequest.of(page, size, ascending ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending());
+        List<LocationResponse> responses = locations.stream()
                 .map(locationResponseMapper::toResponse)
                 .toList();
-
-        long total = locationServicePort.countAll(); // puedes personalizar si deseas contar solo los que hacen match con el texto
-
-        Pageable pageable = PageRequest.of(page, size, Sort.by(ascending ? Sort.Direction.ASC : Sort.Direction.DESC, sortBy));
-        return new PageImpl<>(mappedResponses, pageable, total);
+        return new PageImpl<>(responses, pageable, locationServicePort.countAll());
     }
 
+    private Pageable createPageable(int page, int size, String sortBy, boolean ascending) {
+        Sort sort = ascending ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+        return PageRequest.of(page, size, sort);
+    }
 }

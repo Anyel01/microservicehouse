@@ -13,7 +13,7 @@ public class DepartmentEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String department;
-    private String departmentDescription;
 
+    private String name;
+    private String description;
 }

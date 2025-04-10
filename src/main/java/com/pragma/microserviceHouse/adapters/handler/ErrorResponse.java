@@ -1,4 +1,4 @@
-package com.pragma.microserviceHouse.adapters.Handler;
+package com.pragma.microserviceHouse.adapters.handler;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
