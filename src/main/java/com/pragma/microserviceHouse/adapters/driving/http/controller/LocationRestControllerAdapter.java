@@ -5,14 +5,12 @@ import com.pragma.microserviceHouse.adapters.driving.http.dto.response.LocationR
 import com.pragma.microserviceHouse.adapters.driving.http.mapper.ILocationRequestMapper;
 import com.pragma.microserviceHouse.adapters.driving.http.mapper.ILocationResponseMapper;
 import com.pragma.microserviceHouse.domain.api.ILocationServicePort;
+import com.pragma.microserviceHouse.domain.model.Location;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 @RestController
@@ -38,14 +36,16 @@ public class LocationRestControllerAdapter {
             @RequestParam(defaultValue = "city") String sortBy,
             @RequestParam(defaultValue = "true") boolean ascending
     ) {
-        Sort.Direction direction = ascending ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
-
-        return locationServicePort
-                .searchLocations(query, pageable, sortBy, ascending)
-                .stream()
+        List<Location> locations = locationServicePort.searchLocations(query, page, size, sortBy, ascending);
+        Pageable pageable = PageRequest.of(page, size, ascending ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending());
+        List<LocationResponse> responses = locations.stream()
                 .map(locationResponseMapper::toResponse)
                 .toList();
+        return new PageImpl<>(responses, pageable, locationServicePort.countAll());
     }
 
+    private Pageable createPageable(int page, int size, String sortBy, boolean ascending) {
+        Sort sort = ascending ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+        return PageRequest.of(page, size, sort);
+    }
 }

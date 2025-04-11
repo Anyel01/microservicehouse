@@ -5,6 +5,7 @@ import com.pragma.microserviceHouse.adapters.driving.http.dto.response.CategoryR
 import com.pragma.microserviceHouse.adapters.driving.http.mapper.ICategoryRequestMapper;
 import com.pragma.microserviceHouse.adapters.driving.http.mapper.ICategoryResponseMapper;
 import com.pragma.microserviceHouse.domain.api.ICategoryServicePort;
+import com.pragma.microserviceHouse.domain.model.Category;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -28,21 +29,15 @@ public class CategoryRestControllerAdapter {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-
-    @GetMapping("/search/{categoryName}")
-    public ResponseEntity<CategoryResponse> getCategory(@PathVariable String categoryName) {
-        CategoryResponse categoryResponse = categoryResponseMapper.toCategoryResponse(categoryServicePort.getCategory(categoryName));
-        return ResponseEntity.ok(categoryResponse);
-    }
-    
     @GetMapping("/searchAll")
-    public ResponseEntity<Page<CategoryResponse>> getAllCategories(
+    public ResponseEntity<List<CategoryResponse>> getAllCategories(
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "10") int size,
-            @RequestParam(value = "asc", defaultValue = "true") boolean asc) {
-        Page<CategoryResponse> categoryResponses = categoryResponseMapper
-                .toCategoryResponseList(categoryServicePort.getCategories(page, size, asc));
-        return ResponseEntity.ok(categoryResponses);
+            @RequestParam(value = "asc", defaultValue = "true") boolean asc,
+            @RequestParam(value = "name", required = false) String name) {
+        List<Category> categories = categoryServicePort.getCategories(page, size, asc, name);
+        List<CategoryResponse> responseList = categoryResponseMapper.toCategoryResponseList(categories);
+        return ResponseEntity.ok(responseList);
     }
 
 

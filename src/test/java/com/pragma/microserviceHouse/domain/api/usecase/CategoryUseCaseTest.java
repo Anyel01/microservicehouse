@@ -1,6 +1,8 @@
 package com.pragma.microserviceHouse.domain.api.usecase;
 
-import com.pragma.microserviceHouse.domain.api.usecase.CategoryUseCase;
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.ElementNotFoundException;
+import com.pragma.microserviceHouse.adapters.driven.jpa.mysql.exception.NoDataFoundException;
+import com.pragma.microserviceHouse.domain.exception.CategoryAlreadyExistsException;
 import com.pragma.microserviceHouse.domain.model.Category;
 import com.pragma.microserviceHouse.domain.spi.ICategoryPersistencePort;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,12 +15,10 @@ import java.awt.print.Pageable;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static org.mockito.Mockito.when;
 
 class CategoryUseCaseTest {
-
 
 	@Mock
 	private ICategoryPersistencePort categoryPersistencePort;
@@ -32,35 +32,118 @@ class CategoryUseCaseTest {
 	}
 
 	@Test
-	void saveCategoryTest() {
-		Category category = new Category("1", "Categoria 1", "Description 1", Collections.emptyList());
+	void saveCategory_ShouldSave_WhenValidAndDoesNotExist() {
+		Category category = new Category("1", "Categoria 1", "Descripción 1", Collections.emptyList());
+
+		when(categoryPersistencePort.getCategory(category.getName()))
+				.thenThrow(ElementNotFoundException.class);
+
 		categoryUseCase.saveCategory(category);
-		verify(categoryPersistencePort, times(1)).saveCategory(category);
+
+		verify(categoryPersistencePort).saveCategory(category);
 	}
 
 	@Test
-	void getCategoryTest() {
-		String categoryName = "Categoria 1";
-		Category expectedCategory = new Category("1", categoryName, "Description 1", Collections.emptyList());
-		when(categoryPersistencePort.getCategory(categoryName)).thenReturn(expectedCategory);
+	void saveCategory_ShouldThrow_WhenCategoryAlreadyExists() {
+		Category category = new Category("1", "Categoria 1", "Descripción 1", Collections.emptyList());
 
-		Category actualCategory = categoryUseCase.getCategory(categoryName);
+		when(categoryPersistencePort.getCategory(category.getName())).thenReturn(category);
 
-		assertEquals(expectedCategory, actualCategory);
+		assertThrows(CategoryAlreadyExistsException.class, () -> categoryUseCase.saveCategory(category));
+		verify(categoryPersistencePort, never()).saveCategory(any());
 	}
 
+	@Test
+	void saveCategory_ShouldThrow_WhenFieldsAreEmpty() {
+		Category category = new Category("1", "", "", Collections.emptyList());
 
+		when(categoryPersistencePort.getCategory(category.getName()))
+				.thenThrow(ElementNotFoundException.class);
+
+		assertThrows(IllegalArgumentException.class, () -> categoryUseCase.saveCategory(category));
+		verify(categoryPersistencePort, never()).saveCategory(any());
+	}
 
 	@Test
-	void getAllCategoriesTest() {
-		int page = 1;
-		int size = 10;
-		List<Category> expectedCategories = Collections.singletonList(
-				new Category("1", "Categoria 1", "Description 1", Collections.emptyList()));
-		when(categoryPersistencePort.getAllCategories(page, size)).thenReturn(expectedCategories);
+	void saveCategory_ShouldThrow_WhenFieldsExceedLengthLimits() {
+		String longName = "A".repeat(101);
+		String longDescription = "B".repeat(256);
+		Category category = new Category("1", longName, longDescription, Collections.emptyList());
 
-		List<Category> actualCategories = categoryUseCase.getAllCategories(page, size);
+		when(categoryPersistencePort.getCategory(category.getName()))
+				.thenThrow(ElementNotFoundException.class);
 
-		assertEquals(expectedCategories, actualCategories);
+		assertThrows(IllegalArgumentException.class, () -> categoryUseCase.saveCategory(category));
+		verify(categoryPersistencePort, never()).saveCategory(any());
+	}
+
+	@Test
+	void getCategory_ShouldReturnCategory_WhenFound() {
+		String name = "Categoria 1";
+		Category expected = new Category("1", name, "Descripción", Collections.emptyList());
+
+		when(categoryPersistencePort.getCategory(name)).thenReturn(expected);
+
+		Category result = categoryUseCase.getCategory(name);
+
+		assertEquals(expected, result);
+	}
+
+	@Test
+	void getAllCategories_ShouldReturnList_WhenNotEmpty() {
+		List<Category> expected = List.of(new Category("1", "Cat A", "Desc", Collections.emptyList()));
+
+		when(categoryPersistencePort.getAllCategories(0, 5)).thenReturn(expected);
+
+		List<Category> result = categoryUseCase.getAllCategories(0, 5);
+
+		assertEquals(expected, result);
+	}
+
+	@Test
+	void getAllCategories_ShouldThrow_WhenEmpty() {
+		when(categoryPersistencePort.getAllCategories(0, 5)).thenReturn(Collections.emptyList());
+
+		assertThrows(NoDataFoundException.class, () -> categoryUseCase.getAllCategories(0, 5));
+	}
+
+	@Test
+	void getCategoriesByName_ShouldReturnSingleResult_WhenNameIsProvided() {
+		String name = "Cat A";
+		Category expected = new Category("1", name, "Desc", Collections.emptyList());
+
+		when(categoryPersistencePort.getCategory(name)).thenReturn(expected);
+
+		List<Category> result = categoryUseCase.getCategories(0, 5, true, name);
+
+		assertEquals(1, result.size());
+		assertEquals(expected, result.get(0));
+	}
+
+	@Test
+	void getCategories_ShouldReturnSortedList_WhenNameIsNull() {
+		List<Category> expected = List.of(new Category("1", "Cat A", "Desc", Collections.emptyList()));
+
+		when(categoryPersistencePort.getCategories(0, 5, true)).thenReturn(expected);
+
+		List<Category> result = categoryUseCase.getCategories(0, 5, true, null);
+
+		assertEquals(expected, result);
+	}
+
+	@Test
+	void getCategories_ShouldThrow_WhenNameIsNullAndListEmpty() {
+		when(categoryPersistencePort.getCategories(0, 5, true)).thenReturn(Collections.emptyList());
+
+		assertThrows(NoDataFoundException.class, () -> categoryUseCase.getCategories(0, 5, true, null));
+	}
+
+	@Test
+	void countAllCategories_ShouldReturnCorrectCount() {
+		when(categoryPersistencePort.countAllCategories()).thenReturn(15L);
+
+		Long result = categoryUseCase.countAllCategories();
+
+		assertEquals(15L, result);
 	}
 }

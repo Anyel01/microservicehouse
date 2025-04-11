@@ -15,16 +15,13 @@ public class LocationEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length = 50, nullable = false)
-    private String city;
+    private String neighborhood;
 
-    @Column(length = 120, nullable = false)
-    private String cityDescription;
+    @ManyToOne
+    @JoinColumn(name = "city_id", nullable = false)
+    private CityEntity city;
 
-    @Column(length = 50, nullable = false, unique = true)
-    private String department;
-
-    @Column(length = 120, nullable = false)
-    private String departmentDescription;
-
+    @ManyToOne
+    @JoinColumn(name = "department_id", nullable = false)
+    private DepartmentEntity department;
 }

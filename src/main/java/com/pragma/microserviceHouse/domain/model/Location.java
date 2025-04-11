@@ -2,56 +2,46 @@ package com.pragma.microserviceHouse.domain.model;
 
 public class Location {
     private Long id;
-    private String city;
-    private String cityDescription;
-    private String department;
-    private String departmentDescription;
+    private String neighborhood;
+    private Department department;
+    private City city;
 
-    public Location(Long id, String city, String cityDescription, String department, String departmentDescription){
+    public Location(Long id, String neighborhood, Department department,City city) {
         this.id = id;
-        this.city = city;
-        this.cityDescription = cityDescription;
+        this.neighborhood = neighborhood;
         this.department = department;
-        this.departmentDescription = departmentDescription;
+        this.city = city;
     }
 
     public Long getId() {
         return id;
     }
 
-    public String getCity() {
-        return city;
-    }
-
-    public String getCityDescription() {
-        return cityDescription;
-    }
-
-    public String getDepartment() {
-        return department;
-    }
-
-    public String getDepartmentDescription() {
-        return departmentDescription;
-    }
-
     public void setId(Long id) {
         this.id = id;
     }
 
-    public void setCity(String city) {
+    public String getNeighborhood() {
+        return neighborhood;
+    }
+
+    public void setNeighborhood(String neighborhood) {
+        this.neighborhood = neighborhood;
+    }
+
+    public City getCity() {
+        return city;
+    }
+
+    public void setCity(City city) {
         this.city = city;
     }
 
-    public void setCityDescription(String cityDescription) {
-        this.cityDescription = cityDescription;
+    public Department getDepartment() {
+        return department;
     }
 
-    public void setDepartment(String department) {
+    public void setDepartment(Department department) {
         this.department = department;
-    }
-
-    public void setDepartmentDescription(String departmentDescription) {
-        this.departmentDescription = departmentDescription;
     }
 }

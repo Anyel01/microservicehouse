@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
+
 @Component
 @RequiredArgsConstructor
 public class LocationAdapter implements ILocationPersistencePort {
@@ -27,14 +29,24 @@ public class LocationAdapter implements ILocationPersistencePort {
     }
 
     @Override
-    public Page<Location> searchLocations(String query, Pageable pageable, String sortBy, boolean ascending) {
+    public List<Location> searchLocations(String query, int page, int size, String sortBy, boolean ascending) {
         Sort.Direction direction = ascending ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable sortedPageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(direction, sortBy));
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
 
         Page<LocationEntity> pageResult = locationRepository
-                .findByCityIgnoreCaseContainingOrDepartmentIgnoreCaseContaining(query, query, sortedPageable);
+                .findByCity_NameIgnoreCaseContainingOrCity_Department_NameIgnoreCaseContaining(query, query, pageable);
 
-        return pageResult.map(locationEntityMapper::toModel);
+        return pageResult.map(locationEntityMapper::toModel).getContent(); // devuelve solo la lista
+    }
+
+    @Override
+    public long countAllLocations() {
+        return locationRepository.count();
+    }
+
+    @Override
+    public boolean existsByDepartmentIgnoreCase(String department) {
+        return locationRepository.existsByCity_Department_NameIgnoreCase(department);
     }
 
 }
