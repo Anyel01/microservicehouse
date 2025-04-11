@@ -6,6 +6,7 @@ import com.pragma.microserviceHouse.adapters.driving.http.mapper.ICategoryReques
 import com.pragma.microserviceHouse.adapters.driving.http.mapper.ICategoryResponseMapper;
 import com.pragma.microserviceHouse.domain.api.ICategoryServicePort;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,17 +34,13 @@ public class CategoryRestControllerAdapter {
         CategoryResponse categoryResponse = categoryResponseMapper.toCategoryResponse(categoryServicePort.getCategory(categoryName));
         return ResponseEntity.ok(categoryResponse);
     }
-
-<<<<<<< HEAD
+    
     @GetMapping("/searchAll")
-=======
-    @GetMapping("/searchAll/")
->>>>>>> d9855eebc414496bed9520e0c553dd8eaac8541e
-    public ResponseEntity<List<CategoryResponse>> getAllCategories(
+    public ResponseEntity<Page<CategoryResponse>> getAllCategories(
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "10") int size,
             @RequestParam(value = "asc", defaultValue = "true") boolean asc) {
-        List<CategoryResponse> categoryResponses = categoryResponseMapper
+        Page<CategoryResponse> categoryResponses = categoryResponseMapper
                 .toCategoryResponseList(categoryServicePort.getCategories(page, size, asc));
         return ResponseEntity.ok(categoryResponses);
     }

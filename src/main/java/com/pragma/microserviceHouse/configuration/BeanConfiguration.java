@@ -29,13 +29,6 @@ public class BeanConfiguration {
     private final ILocationEntityMapper locationEntityMapper;
 
     @Autowired
-<<<<<<< HEAD
-    public BeanConfiguration(ICategoryRepository categoryRepository, ICategoryEntityMapper categoryEntityMapper) {
-        this.categoryRepository = categoryRepository;
-        this.categoryEntityMapper = categoryEntityMapper;
-    }
-
-=======
     public BeanConfiguration(ICategoryRepository categoryRepository,
                              ICategoryEntityMapper categoryEntityMapper,
                              ILocationRepository locationRepository,
@@ -47,7 +40,6 @@ public class BeanConfiguration {
     }
 
     // Beans para Category
->>>>>>> d9855eebc414496bed9520e0c553dd8eaac8541e
     @Bean
     public ICategoryPersistencePort categoryPersistencePort() {
         return new CategoryAdapter(categoryRepository, categoryEntityMapper);
