@@ -1,6 +1,9 @@
 package com.pragma.microserviceHouse.domain.api;
 
 import com.pragma.microserviceHouse.domain.model.Location;
+import org.springframework.data.domain.Page;
+
+import java.awt.print.Pageable;
 
 
 import java.util.List;
